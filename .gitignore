@@ -1,0 +1,25 @@
+# Vivado temporary files
+.Xil/
+*.jou
+*.log
+*.str
+
+# Vivado generated project directories
+*.cache/
+*.runs/
+*.sim/
+*.hw/
+*.ip_user_files/
+*.gen/
+
+# Generated files
+*.dcp
+*.bit
+*.bin
+*.ltx
+*.xsa
+
+# OS/editor
+Thumbs.db
+.DS_Store
+.vscode/
