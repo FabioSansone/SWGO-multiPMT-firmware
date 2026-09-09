@@ -1,0 +1,56 @@
+src/common/packages.vhd 93
+src/common/synchronizer.vhd 93
+
+src/clocking/CLK_SAFE.vhd 93
+src/clocking/OSC_240MHZ.vhd 93
+src/clocking/RESET_MODULE.vhd 93
+
+src/timing/pps_module2.vhd 93
+src/timing/Canale_secondi.vhd 93
+
+src/tdc/canale_tempo.vhd 93
+src/tdc/FF_FE.vhd 93
+src/tdc/FF_RE.vhd 93
+src/tdc/ROM_DECODE.vhd 93
+src/tdc/FLIP_FLOP_MASTER.vhd 93
+
+src/acquisition/single_channel.vhd 93
+src/acquisition/ENERGY_1ch.vhd 93
+src/acquisition/raccolta_dati.vhd 93
+src/acquisition/raccolta_canali.vhd 93
+src/acquisition/FIFO_split.vhd 93
+
+src/trigger/Trigger_EXT.vhd 93
+src/trigger/trigger_channel.vhd 93
+src/trigger/trigger_out_generation.vhd 93
+src/trigger/Pulser.vhd 93
+
+src/communication/SPI_new.vhd 93
+src/communication/RX.vhd 93
+src/communication/TX.vhd 93
+src/communication/RS232_come_USB.vhd 93
+
+src/control/Boot_MCU_FE.vhd 93
+
+src/bus/axi_helpers_pkg.vhd 93
+src/bus/wb_helpers_pkg.vhd 93
+
+src/top/TOP.vhd 93 top=TOP
+
+
+
+src/white_rabbit/wrc_board_swgo.vhd 93
+src/white_rabbit/xwrc_board_swgo.vhd 93
+src/white_rabbit/WishboneAXI_v0_1_S_AXI4_LITE.vhd 93
+src/white_rabbit/wbstreamers_axis_bridge.vhd 93
+src/white_rabbit/axis_wbstreamers_bridge.vhd 93
+
+src/white_rabbit/phy/wr_gtp_phy_family7.vhd 93
+src/white_rabbit/phy/whiterabbit_gtpe2_channel_wrapper.vhd 93
+src/white_rabbit/phy/whiterabbit_gtpe2_channel_wrapper_gt.vhd 93
+src/white_rabbit/phy/whiterabbit_gtpe2_channel_wrapper_gtrxreset_seq.vhd 93
+
+
+Top/MainBoard/includes/white_rabbit.src lib=xil_defaultlib
+
+ip/run_control/RunControl_AXI.vhd 93
