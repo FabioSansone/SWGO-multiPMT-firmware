@@ -1,0 +1,181 @@
+-------------------------------------------------------------------------------
+-- SPDX-FileCopyrightText: 2012 CERN (home.cern)
+--
+-- SPDX-License-Identifier: CERN-OHL-W-2.0+
+-------------------------------------------------------------------------------
+-- Title      : White Rabbit Softcore PLL (new generation) - SoftPLL-ng
+-- Project    : White Rabbit
+-------------------------------------------------------------------------------
+-- File       : spll_aligner.vhd
+-- Author     : Tomasz Włostowski
+-- Company    : CERN BE-CO-HT
+-- Platform   : FPGA-generic
+-- Standard   : VHDL'93
+-------------------------------------------------------------------------------
+-- Description: mesure the phase of two clocks (and their associated pps)
+-------------------------------------------------------------------------------
+
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+use work.gencores_pkg.all;
+
+entity spll_aligner is
+  generic (
+    g_counter_width  : integer := 28;
+    g_ref_clock_rate : integer := 125000000;
+    g_in_clock_rate  : integer := 10000000;
+    g_sample_rate    : integer := 100
+    );
+  port (
+    clk_sys_i : in std_logic;
+    clk_in_i  : in std_logic;
+    clk_ref_i : in std_logic;
+
+    rst_n_sys_i    : in std_logic;
+    rst_n_ref_i    : in  std_logic;
+    rst_n_ext_i    : in  std_logic;
+
+    --  pps for clk_in_i
+    pps_ext_a_i    : in std_logic;
+
+    --  pps pulse for clk_ref
+    pps_csync_p1_i : in std_logic;
+
+    --  New samples of the counters are provided at g_sample_rate Hz
+    --  When a new sample is available the valid signal is set, which
+    --  must be reset/acknowledged by the ack.
+    --  FIXME: cref_o is not used by software and could be removed
+    sample_cref_o  : out std_logic_vector(g_counter_width-1 downto 0);
+    sample_cin_o   : out std_logic_vector(g_counter_width-1 downto 0);
+    sample_valid_o : out std_logic;
+    sample_ack_i   : in  std_logic
+    );
+
+end spll_aligner;
+
+architecture rtl of spll_aligner is
+
+  constant c_div_ticks : integer := g_ref_clock_rate / g_sample_rate;
+
+  signal cnt_ref_bin, cnt_in_bin   : unsigned(g_counter_width-1 downto 0);
+  signal cnt_in_gray, cnt_in_gray_x, cnt_in_gray_xd : std_logic_vector(g_counter_width-1 downto 0);
+
+  signal cnt_ref_div           : unsigned(g_counter_width-1 downto 0);
+  signal pps_ext_p, pps_ext_d0 : std_logic;
+  signal ref_div_p             : std_logic;
+  signal sample_ready_p        : std_logic;
+begin
+  --  Count clk_ref ticks, aligned on pps
+  p_ref_counter : process(clk_ref_i)
+  begin
+    if rising_edge(clk_ref_i) then
+      if pps_csync_p1_i = '1' or rst_n_ref_i = '0' then
+        --  Align on pps
+        cnt_ref_bin <= to_unsigned(0, g_counter_width);
+      elsif(cnt_ref_bin = g_ref_clock_rate - 1) then
+        cnt_ref_bin <= (others => '0');
+      else
+        cnt_ref_bin <= cnt_ref_bin + 1;
+      end if;
+    end if;
+  end process;
+
+  --  Divide clk_ref to get ref_div_p at g_sample_rate Hz.
+  --  Aligned on pps.
+  p_samplerate_divider : process(clk_ref_i)
+  begin
+    if rising_edge(clk_ref_i) then
+      if pps_csync_p1_i = '1' or rst_n_ref_i = '0' then
+        ref_div_p   <= '0';
+        cnt_ref_div <= to_unsigned(0, g_counter_width);
+      elsif (cnt_ref_div = c_div_ticks - 2) then
+        ref_div_p   <= '1';
+        cnt_ref_div <= cnt_ref_div + 1;
+      elsif (cnt_ref_div = c_div_ticks - 1) then
+        ref_div_p   <= '0';
+        cnt_ref_div <= (others => '0');
+      else
+        ref_div_p   <= '0';
+        cnt_ref_div <= cnt_ref_div + 1;
+      end if;
+    end if;
+  end process;
+
+  p_delay_ext_pps : process(clk_in_i)
+  begin
+    if rising_edge(clk_in_i) then
+      pps_ext_d0 <= pps_ext_a_i;
+    end if;
+  end process;
+
+  --  Detect in pps pulse
+  pps_ext_p <= not pps_ext_d0 and pps_ext_a_i;
+
+  --  Count clk_in ticks, aligned on its pps.
+  p_in_counter : process(clk_in_i)
+  begin
+    if rising_edge(clk_in_i) then
+      if pps_ext_p = '1' or rst_n_ext_i = '0' then
+        cnt_in_bin <= to_unsigned(2, g_counter_width);
+      elsif(cnt_in_bin = g_in_clock_rate - 1) then
+        cnt_in_bin <= (others => '0');
+      else
+        cnt_in_bin <= cnt_in_bin + 1;
+      end if;
+    end if;
+  end process;
+
+  --  Use gray encoding for CDC between clk_in and clk_ref
+  p_in_bin2gray : process (clk_in_i)
+  begin
+    if rising_edge(clk_in_i) then
+      cnt_in_gray <= f_gray_encode (std_logic_vector(cnt_in_bin));
+    end if;
+  end process;
+
+  --  Sample in and ref counters
+  p_sample_difference : process(clk_ref_i)
+  begin
+    if rising_edge(clk_ref_i) then
+      cnt_in_gray_x  <= cnt_in_gray;
+      cnt_in_gray_xd <= cnt_in_gray_x;
+
+      if(ref_div_p = '1') then
+        sample_cin_o  <= f_gray_decode(cnt_in_gray_xd, 1);
+        sample_cref_o <= std_logic_vector (cnt_ref_bin);
+      end if;
+    end if;
+  end process;
+
+  U_sync_sampling : gc_pulse_synchronizer2
+    port map (
+      clk_in_i    => clk_ref_i,
+      rst_in_n_i  => rst_n_ref_i,
+      clk_out_i   => clk_sys_i,
+      rst_out_n_i => rst_n_sys_i,
+      d_p_i       => ref_div_p,
+      q_p_o       => sample_ready_p);
+
+
+  --  clk_ref to clk_sys valid bit
+  p_gen_sample_valid : process(clk_sys_i)
+  begin
+    if rising_edge(clk_sys_i) then
+      if rst_n_sys_i = '0' then
+        sample_valid_o <= '0';
+      else
+        if sample_ready_p = '1' then
+          sample_valid_o <= '1';
+        elsif sample_ack_i = '1' then
+          sample_valid_o <= '0';
+        end if;
+      end if;
+    end if;
+  end process;
+
+end rtl;
+
+
+

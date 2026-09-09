@@ -1,0 +1,476 @@
+-------------------------------------------------------------------------------
+-- SPDX-FileCopyrightText: 2016 CERN (home.cern)
+--
+-- SPDX-License-Identifier: CERN-OHL-W-2.0+
+-------------------------------------------------------------------------------
+-- Title      : Platform-dependent components needed for WR PTP Core on Xilinx
+-- Project    : WR PTP Core
+-- URL        : https://gitlab.com/ohwr/project/wr-cores/-/wikis/wrpc-core
+-------------------------------------------------------------------------------
+-- File       : wr_xilinx_pkg.vhd
+-- Author     : Maciej Lipinski, Grzegorz Daniluk, Dimitrios Lampridis
+-- Company    : CERN
+-- Platform   : FPGA-generic
+-- Standard   : VHDL'93
+-------------------------------------------------------------------------------
+
+library ieee;
+use ieee.std_logic_1164.all;
+
+library work;
+use work.endpoint_pkg.all;
+use work.wishbone_pkg.all;
+use work.wr_timecode_pkg.all;
+
+package wr_xilinx_pkg is
+
+  -- Configuration of used-defined aux PLL clocks
+  type t_auxpll_cfg is record
+    enabled : boolean;
+    bufg_en : boolean;
+    divide  : integer;
+  end record t_auxpll_cfg;
+  type t_auxpll_cfg_array is array (0 to 3) of t_auxpll_cfg;
+
+  constant c_AUXPLL_CFG_DEFAULT : t_auxpll_cfg := (FALSE, FALSE, 1);
+  constant c_AUXPLL_CFG_ARRAY_DEFAULT : t_auxpll_cfg_array := (others=>c_AUXPLL_CFG_DEFAULT);
+
+  component xwrc_platform_xilinx is
+    generic (
+      g_fpga_family               : string  := "spartan6";
+      g_direct_dmtd               : boolean := FALSE;
+      g_with_external_clock_input : boolean := FALSE;
+      g_use_default_plls          : boolean := TRUE;
+      g_aux_pll_cfg               : t_auxpll_cfg_array := c_AUXPLL_CFG_ARRAY_DEFAULT;
+      g_dac_bits                  : integer := 16;
+      g_gtp_enable_ch0            : integer := 0;
+      g_gtp_enable_ch1            : integer := 1;
+      g_gtp_mux_enable            : boolean := FALSE;
+      g_phy_refclk_sel            : integer range 0 to 7 := 4;
+      g_aux_timing_config         : t_wr_timecode_config := c_WR_TIMECODE_NONE;
+      g_simulation                : integer := 0
+      );
+    port (
+      areset_n_i            : in  std_logic             := '1';
+      clk_10m_ext_i         : in  std_logic             := '0';
+      clk_125m_gtp_p_i      : in  std_logic;
+      clk_125m_gtp_n_i      : in  std_logic;
+      clk_20m_vcxo_i        : in  std_logic             := '0';
+      clk_125m_pllref_i     : in  std_logic             := '0';
+      clk_125m_dmtd_i       : in  std_logic             := '0';
+      clk_62m5_dmtd_i       : in  std_logic             := '0';
+      clk_dmtd_locked_i     : in  std_logic             := '1';
+      clk_62m5_sys_i        : in  std_logic             := '0';
+      clk_sys_locked_i      : in  std_logic             := '1';
+      clk_125m_ref_i        : in  std_logic             := '0';
+      clk_ref_locked_i      : in  std_logic             := '1';
+      clk_125m_ext_i        : in  std_logic             := '0';
+      clk_ext_locked_i      : in  std_logic             := '1';
+      clk_ext_stopped_i     : in  std_logic             := '0';
+      clk_ext_rst_o         : out std_logic;
+      dac_hpll_data_i       : in  std_logic_vector(g_dac_bits-1 downto 0) := (others => '0');
+      dac_hpll_load_p1_i    : in  std_logic := '0';
+      dac_dpll_data_i       : in  std_logic_vector(g_dac_bits-1 downto 0) := (others => '0');
+      dac_dpll_load_p1_i    : in  std_logic := '0';
+      dummy_gthtxp_o        : out std_logic_vector(1 downto 0);
+      dummy_gthtxn_o        : out std_logic_vector(1 downto 0);
+      dummy_gthrxp_i        : in  std_logic_vector(1 downto 0) := (others => '0');
+      dummy_gthrxn_i        : in  std_logic_vector(1 downto 0) := (others => '0');
+      sfp_txn_o             : out std_logic;
+      sfp_txp_o             : out std_logic;
+      sfp_rxn_i             : in  std_logic;
+      sfp_rxp_i             : in  std_logic;
+      sfp_tx_fault_i        : in  std_logic             := '0';
+      sfp_los_i             : in  std_logic             := '0';
+      sfp_tx_disable_o      : out std_logic;
+      sfp_mux_sel_i         : in  std_logic              := '0';
+      sfp1_txn_o            : out std_logic;
+      sfp1_txp_o            : out std_logic;
+      sfp1_rxn_i            : in  std_logic             := '0';
+      sfp1_rxp_i            : in  std_logic             := '0';
+      sfp1_tx_fault_i       : in  std_logic             := '0';
+      sfp1_los_i            : in  std_logic             := '0';
+      sfp1_tx_disable_o     : out std_logic;
+      clk_pll_aux_o         : out std_logic_vector(3 downto 0);
+      pll_aux_locked_o      : out std_logic;
+      clk_62m5_sys_o        : out std_logic;
+      clk_125m_ref_o        : out std_logic;
+      clk_20m_o             : out std_logic;
+      clk_ref_locked_o      : out std_logic;
+      clk_62m5_dmtd_o       : out std_logic;
+      pll_locked_o          : out std_logic;
+      clk_10m_ext_o         : out std_logic;
+      phy8_o                : out t_phy_8bits_to_wrc;
+      phy8_i                : in  t_phy_8bits_from_wrc  := c_dummy_phy8_from_wrc;
+      phy16_o               : out t_phy_16bits_to_wrc;
+      phy16_i               : in  t_phy_16bits_from_wrc := c_dummy_phy16_from_wrc;
+      ext_ref_mul_o         : out std_logic;
+      ext_ref_mul_locked_o  : out std_logic;
+      ext_ref_mul_stopped_o : out std_logic;
+      ext_ref_rst_i         : in  std_logic             := '0';
+      serdes_i              : in std_logic_vector(7 downto 0) := (others => '0');
+      aux_timing_serdes_locked_o  : out std_logic;
+      serdes_o              : out std_logic);
+  end component xwrc_platform_xilinx;
+
+  component wr_gtp_phy_spartan6
+    generic (
+      g_enable_ch0 : integer := 1;
+      g_enable_ch1 : integer := 1;
+      g_simulation : integer := 0);
+    port (
+      gtp0_clk_i         : in  std_logic;
+      ch0_ref_clk_i      : in  std_logic                    := '0';
+      ch0_tx_data_i      : in  std_logic_vector(7 downto 0) := "00000000";
+      ch0_tx_k_i         : in  std_logic                    := '0';
+      ch0_tx_disparity_o : out std_logic;
+      ch0_tx_enc_err_o   : out std_logic;
+      ch0_rx_rbclk_o     : out std_logic;
+      ch0_rx_data_o      : out std_logic_vector(7 downto 0);
+      ch0_rx_k_o         : out std_logic;
+      ch0_rx_enc_err_o   : out std_logic;
+      ch0_rx_bitslide_o  : out std_logic_vector(3 downto 0);
+      ch0_rst_i          : in  std_logic                    := '0';
+      ch0_loopen_i       : in  std_logic                    := '0';
+      ch0_loopen_vec_i   : in  std_logic_vector(2 downto 0) := (others => '0');
+      ch0_tx_prbs_sel_i  : in  std_logic_vector(2 downto 0) := (others => '0');
+      ch0_rdy_o          : out std_logic;
+      gtp1_clk_i         : in  std_logic;
+      ch1_ref_clk_i      : in  std_logic;
+      ch1_tx_data_i      : in  std_logic_vector(7 downto 0) := "00000000";
+      ch1_tx_k_i         : in  std_logic                    := '0';
+      ch1_tx_disparity_o : out std_logic;
+      ch1_tx_enc_err_o   : out std_logic;
+      ch1_rx_data_o      : out std_logic_vector(7 downto 0);
+      ch1_rx_rbclk_o     : out std_logic;
+      ch1_rx_k_o         : out std_logic;
+      ch1_rx_enc_err_o   : out std_logic;
+      ch1_rx_bitslide_o  : out std_logic_vector(3 downto 0);
+      ch1_rst_i          : in  std_logic                    := '0';
+      ch1_loopen_i       : in  std_logic                    := '0';
+      ch1_loopen_vec_i   : in  std_logic_vector(2 downto 0) := (others => '0');
+      ch1_tx_prbs_sel_i  : in  std_logic_vector(2 downto 0) := (others => '0');
+      ch1_rdy_o          : out std_logic;
+      ch0_ref_sel_pll    : in std_logic_vector(2 downto 0)  := (others => '0');
+      ch1_ref_sel_pll    : in std_logic_vector(2 downto 0)  := (others => '0');
+      pad_txn0_o         : out std_logic;
+      pad_txp0_o         : out std_logic;
+      pad_rxn0_i         : in  std_logic                    := '0';
+      pad_rxp0_i         : in  std_logic                    := '0';
+      pad_txn1_o         : out std_logic;
+      pad_txp1_o         : out std_logic;
+      pad_rxn1_i         : in  std_logic                    := '0';
+      pad_rxp1_i         : in  std_logic                    := '0');
+  end component;
+
+  component  wr_gtp_phy_virtex5 is
+    generic (
+      g_simulation      : integer := 0;
+      g_force_disparity : integer := 0;
+      g_enable_ch0      : integer := 1;
+      g_enable_ch1      : integer := 1);
+    port (
+      gtp_clk_i : in std_logic;
+      ch01_ref_clk_i : in std_logic := '0';
+      ch01_ref_clk_rst_i : in std_logic := '0';
+      ch0_tx_data_i : in std_logic_vector(7 downto 0) := "00000000";
+      ch0_tx_k_i : in std_logic := '0';
+      ch0_tx_disparity_o : out std_logic;
+      ch0_tx_enc_err_o : out std_logic;
+      ch0_rx_rbclk_o : out std_logic;
+      ch0_rx_data_o : out std_logic_vector(7 downto 0);
+      ch0_rx_k_o : out std_logic;
+      ch0_rx_enc_err_o : out std_logic;
+      ch0_rx_bitslide_o : out std_logic_vector(3 downto 0);
+      ch0_loopen_i : in std_logic := '0';
+      ch0_rdy_o    : out std_logic;
+      ch1_tx_data_i      : in  std_logic_vector(7 downto 0) := "00000000";
+      ch1_tx_k_i         : in  std_logic                    := '0';
+      ch1_tx_disparity_o : out std_logic;
+      ch1_tx_enc_err_o   : out std_logic;
+      ch1_rx_data_o     : out std_logic_vector(7 downto 0);
+      ch1_rx_rbclk_o    : out std_logic;
+      ch1_rx_k_o        : out std_logic;
+      ch1_rx_enc_err_o  : out std_logic;
+      ch1_rx_bitslide_o : out std_logic_vector(3 downto 0);
+      ch1_loopen_i : in std_logic := '0';
+      ch1_rdy_o    : out std_logic;
+      pad_txn0_o : out std_logic;
+      pad_txp0_o : out std_logic;
+      pad_rxn0_i : in std_logic := '0';
+      pad_rxp0_i : in std_logic := '0';
+      pad_txn1_o : out std_logic;
+      pad_txp1_o : out std_logic;
+      pad_rxn1_i : in std_logic := '0';
+      pad_rxp1_i : in std_logic := '0';
+      ch1_align_done_o : out std_logic;
+      ch1_rx_synced_o  : out std_logic);
+  end component;
+
+  component wr_gtx_phy_family7 is
+    generic (
+      -- set to non-zero value to speed up the simulation by reducing some delays
+      g_simulation : integer := 0);
+    port (
+      clk_gtx_i      : in  std_logic;
+      tx_out_clk_o   : out std_logic;
+      tx_locked_o    : out std_logic;
+      tx_data_i      : in  std_logic_vector(15 downto 0);
+      tx_k_i         : in  std_logic_vector(1 downto 0);
+      tx_disparity_o : out std_logic;
+      tx_enc_err_o   : out std_logic;
+      rx_rbclk_o     : out std_logic;
+      rx_data_o      : out std_logic_vector(15 downto 0);
+      rx_k_o         : out std_logic_vector(1 downto 0);
+      rx_enc_err_o   : out std_logic;
+      rx_bitslide_o  : out std_logic_vector(4 downto 0);
+      rst_i          : in  std_logic;
+      loopen_i       : in  std_logic_vector(2 downto 0);
+      tx_prbs_sel_i  : in  std_logic_vector(2 downto 0);
+      pad_txn_o      : out std_logic;
+      pad_txp_o      : out std_logic;
+      pad_rxn_i      : in  std_logic := '0';
+      pad_rxp_i      : in  std_logic := '0';
+      rdy_o          : out std_logic);
+  end component;
+
+  component wr_gtx_phy_family7_lp is
+  generic (
+    -- set to non-zero value to speed up the simulation by reducing some delays
+    g_simulation     : integer := 0);
+  port (
+    clk_gtx_i        : in std_logic;
+    clk_dmtd_i       : in std_logic;
+    clk_ref_i        : in std_logic;
+    clk_sys_i        : in std_logic;
+    rst_sys_n_i      : in std_logic;
+    tx_out_clk_o     : out std_logic;
+    tx_locked_o      : out std_logic;
+    tx_data_i        : in std_logic_vector(15 downto 0);
+    tx_k_i           : in std_logic_vector(1 downto 0);
+    tx_disparity_o   : out std_logic;
+    tx_enc_err_o     : out std_logic;
+    rx_rbclk_o       : out std_logic;
+    clk_sampled_o    : out std_logic;
+    rx_data_o        : out std_logic_vector(15 downto 0);
+    rx_k_o           : out std_logic_vector(1 downto 0);
+    rx_enc_err_o     : out std_logic;
+    rx_bitslide_o    : out std_logic_vector(4 downto 0);
+    rst_i            : in std_logic;
+    loopen_i         : in std_logic;
+    tx_prbs_sel_i    : in std_logic_vector(2 downto 0);
+    pad_txn_o        : out std_logic;
+    pad_txp_o        : out std_logic;
+    pad_rxn_i        : in std_logic := '0';
+    pad_rxp_i        : in std_logic := '0';
+    rdy_o            : out std_logic;
+    mdio_slave_i     : in  t_wishbone_slave_in;
+    mdio_slave_o     : out t_wishbone_slave_out;
+    fmon_clk_tx_o    : out std_logic;
+    fmon_clk_tx2_o   : out std_logic;
+    fmon_clk_rx_o    : out std_logic);
+  end component;
+
+  component wr_gtp_phy_family7 is
+    generic (
+      -- set to non-zero value to speed up the simulation by reducing some delays
+      g_simulation : integer := 0);
+    port (
+      clk_gtp_i      : in  std_logic;
+      tx_out_clk_o   : out std_logic;
+      tx_locked_o    : out std_logic;
+      tx_data_i      : in  std_logic_vector(15 downto 0);
+      tx_k_i         : in  std_logic_vector(1 downto 0);
+      tx_disparity_o : out std_logic;
+      tx_enc_err_o   : out std_logic;
+      rx_rbclk_o     : out std_logic;
+      rx_data_o      : out std_logic_vector(15 downto 0);
+      rx_k_o         : out std_logic_vector(1 downto 0);
+      rx_enc_err_o   : out std_logic;
+      rx_bitslide_o  : out std_logic_vector(4 downto 0);
+      rst_i          : in  std_logic;
+      loopen_i       : in  std_logic_vector(2 downto 0);
+      tx_prbs_sel_i  : in  std_logic_vector(2 downto 0);
+      pad_txn_o      : out std_logic;
+      pad_txp_o      : out std_logic;
+      pad_rxn_i      : in  std_logic := '0';
+      pad_rxp_i      : in  std_logic := '0';
+      rdy_o          : out std_logic);
+  end component;
+
+  component wr_gthe4_phy_family7_xilinx_ip is
+    generic (
+      g_simulation         : integer := 0;
+      g_use_qpll_sdm       : boolean := FALSE;
+      g_use_gclk_as_refclk : boolean);
+    port (
+      clk_gth_i     : in std_logic;
+      clk_freerun_i : in std_logic;
+      tx_out_clk_o : out std_logic;
+      tx_locked_o  : out std_logic;
+      tx_sdm_data_i : in std_logic_vector(24 downto 0) := (others => '0');
+      tx_sdm_toggle_i : in std_logic := '0';
+      tx_data_i : in std_logic_vector(15 downto 0);
+      tx_k_i : in std_logic_vector(1 downto 0);
+      tx_disparity_o : out std_logic;
+      tx_enc_err_o : out std_logic;
+      rx_rbclk_o : out std_logic;
+      rx_data_o : out std_logic_vector(15 downto 0);
+      rx_k_o : out std_logic_vector(1 downto 0);
+      rx_enc_err_o : out std_logic;
+      rx_bitslide_o : out std_logic_vector(4 downto 0);
+      rst_i    : in std_logic;
+      loopen_i : in std_logic_vector(2 downto 0);
+      debug_i : in  std_logic_vector(15 downto 0);
+      debug_o : out std_logic_vector(15 downto 0);
+      pad_txn_o : out std_logic;
+      pad_txp_o : out std_logic;
+      pad_rxn_i : in std_logic := '0';
+      pad_rxp_i : in std_logic := '0';
+      rdy_o : out std_logic);
+  end component;
+
+  component wr_gthe4_phy_family7_lp is
+  generic (
+    -- set to non-zero value to speed up the simulation by reducing some delays
+    g_simulation         : integer := 0;
+    g_use_gclk_as_refclk : boolean);
+  port (
+    clk_gth_i            : in std_logic;
+    clk_dmtd_i           : in std_logic;
+    clk_sys_i            : in std_logic;
+    rst_sys_n_i          : in std_logic;
+    tx_out_clk_o         : out std_logic;
+    tx_locked_o          : out std_logic;
+    tx_data_i            : in std_logic_vector(15 downto 0);
+    tx_k_i               : in std_logic_vector(1 downto 0);
+    tx_disparity_o       : out std_logic;
+    tx_enc_err_o         : out std_logic;
+    rx_rbclk_o           : out std_logic;
+    clk_sampled_o        : out std_logic;
+    rx_data_o            : out std_logic_vector(15 downto 0);
+    rx_k_o               : out std_logic_vector(1 downto 0);
+    rx_enc_err_o         : out std_logic;
+    rx_bitslide_o        : out std_logic_vector(4 downto 0);
+    rst_i                : in std_logic;
+    loopen_i             : in std_logic;
+    tx_prbs_sel_i        : in std_logic_vector(2 downto 0);
+    pad_txn_o            : out std_logic;
+    pad_txp_o            : out std_logic;
+    pad_rxn_i            : in std_logic := '0';
+    pad_rxp_i            : in std_logic := '0';
+    rdy_o                : out std_logic;
+    mdio_slave_i         : in  t_wishbone_slave_in;
+    mdio_slave_o         : out t_wishbone_slave_out
+    );
+  end component;
+
+  component xoserdes_4_to_1_spartan6 is
+  generic
+  (
+    g_clkin_period : real := 8.000                --clk_i period (ns)
+  );
+  port
+  (
+    clk_i     : in std_logic;                     --input to pll for generating serdes clk
+    rst_i     : in std_logic;                     --async reset
+    serdes_i  : in std_logic_vector(3 downto 0);  --serdes data in
+    serdes_o  : out std_logic;                    --serdes data out
+    pll_serdes_locked_o : out std_logic           --serdes clk pll locked indicator
+  );
+  end component xoserdes_4_to_1_spartan6;
+
+  component xoserdes_8_to_1_7series is
+  generic
+  (
+    g_clkin_period : real := 16.000               --clk_i period (ns)
+  );
+  port
+  (
+    clk_i     : in std_logic;                     --input to pll for generating serdes clk
+    rst_i     : in std_logic;                     --async reset
+    serdes_i  : in std_logic_vector(7 downto 0);  --serdes data in
+    serdes_o  : out std_logic;                    --serdes data out
+    pll_serdes_locked_o : out std_logic           --serdes clk pll locked indicator
+  );
+  end component xoserdes_8_to_1_7series;
+
+  component xoserdes_8_to_1_ultrascale is
+  generic
+  (
+    g_clkin_period : real := 16.000               --clk_i period (ns)
+  );
+  port
+  (
+    clk_i     : in std_logic;                     --input to pll for generating serdes clk
+    rst_i     : in std_logic;                     --async reset
+    serdes_i  : in std_logic_vector(7 downto 0);  --serdes data in
+    serdes_o  : out std_logic;                    --serdes data out
+    pll_serdes_locked_o : out std_logic           --serdes clk pll locked indicator
+  );
+  end component xoserdes_8_to_1_ultrascale;
+  
+  component gtwizard_v1_7_gthe4_sdm_dmtd
+    port (
+      gtwiz_userclk_tx_reset_in : in std_logic_vector(0 downto 0);
+      gtwiz_userclk_tx_srcclk_out : out std_logic_vector(0 downto 0);
+      gtwiz_userclk_tx_usrclk_out : out std_logic_vector(0 downto 0);
+      gtwiz_userclk_tx_usrclk2_out : out std_logic_vector(0 downto 0);
+      gtwiz_userclk_tx_active_out : out std_logic_vector(0 downto 0);
+      gtwiz_userclk_rx_reset_in : in std_logic_vector(0 downto 0);
+      gtwiz_userclk_rx_srcclk_out : out std_logic_vector(0 downto 0);
+      gtwiz_userclk_rx_usrclk_out : out std_logic_vector(0 downto 0);
+      gtwiz_userclk_rx_usrclk2_out : out std_logic_vector(0 downto 0);
+      gtwiz_userclk_rx_active_out : out std_logic_vector(0 downto 0);
+      gtwiz_reset_clk_freerun_in : in std_logic_vector(0 downto 0);
+      gtwiz_reset_all_in : in std_logic_vector(0 downto 0);
+      gtwiz_reset_tx_pll_and_datapath_in : in std_logic_vector(0 downto 0);
+      gtwiz_reset_tx_datapath_in : in std_logic_vector(0 downto 0);
+      gtwiz_reset_rx_pll_and_datapath_in : in std_logic_vector(0 downto 0);
+      gtwiz_reset_rx_datapath_in : in std_logic_vector(0 downto 0);
+      gtwiz_reset_rx_cdr_stable_out : out std_logic_vector(0 downto 0);
+      gtwiz_reset_tx_done_out : out std_logic_vector(0 downto 0);
+      gtwiz_reset_rx_done_out : out std_logic_vector(0 downto 0);
+      gtwiz_userdata_tx_in : in std_logic_vector(31 downto 0);
+      gtwiz_userdata_rx_out : out std_logic_vector(31 downto 0);
+      gtrefclk00_in : in std_logic_vector(0 downto 0);
+      sdm0data_in : in std_logic_vector(24 downto 0);
+      sdm0toggle_in : in std_logic_vector(0 downto 0);
+      sdm1data_in : in std_logic_vector(24 downto 0);
+      sdm1toggle_in : in std_logic_vector(0 downto 0);
+      qpll0outclk_out : out std_logic_vector(0 downto 0);
+      qpll0outrefclk_out : out std_logic_vector(0 downto 0);
+      drpclk_in : in std_logic_vector(1 downto 0);
+      gthrxn_in : in std_logic_vector(1 downto 0);
+      gthrxp_in : in std_logic_vector(1 downto 0);
+      gtrefclk0_in : in std_logic_vector(1 downto 0);
+      rx8b10ben_in : in std_logic_vector(1 downto 0);
+      rxbufreset_in : in std_logic_vector(1 downto 0);
+      rxcommadeten_in : in std_logic_vector(1 downto 0);
+      rxmcommaalignen_in : in std_logic_vector(1 downto 0);
+      rxpcommaalignen_in : in std_logic_vector(1 downto 0);
+      tx8b10ben_in : in std_logic_vector(1 downto 0);
+      txctrl0_in : in std_logic_vector(31 downto 0);
+      txctrl1_in : in std_logic_vector(31 downto 0);
+      txctrl2_in : in std_logic_vector(15 downto 0);
+      txpllclksel_in : in std_logic_vector(3 downto 0);
+      gthtxn_out : out std_logic_vector(1 downto 0);
+      gthtxp_out : out std_logic_vector(1 downto 0);
+      gtpowergood_out : out std_logic_vector(1 downto 0);
+      rxbufstatus_out : out std_logic_vector(5 downto 0);
+      rxbyteisaligned_out : out std_logic_vector(1 downto 0);
+      rxbyterealign_out : out std_logic_vector(1 downto 0);
+      rxclkcorcnt_out : out std_logic_vector(3 downto 0);
+      rxcommadet_out : out std_logic_vector(1 downto 0);
+      rxctrl0_out : out std_logic_vector(31 downto 0);
+      rxctrl1_out : out std_logic_vector(31 downto 0);
+      rxctrl2_out : out std_logic_vector(15 downto 0);
+      rxctrl3_out : out std_logic_vector(15 downto 0);
+      rxpmaresetdone_out : out std_logic_vector(1 downto 0);
+      txoutclk_out : out std_logic_vector(1 downto 0);
+      txpmaresetdone_out : out std_logic_vector(1 downto 0);
+      txprgdivresetdone_out : out std_logic_vector(1 downto 0)
+    );
+  end component;
+
+end wr_xilinx_pkg;
