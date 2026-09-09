@@ -22,6 +22,34 @@
 # Vivado generated project workspace
 Projects/
 
+# Vivado generated files next to Block Design sources
+bd/*.bda
+bd/*.bmj
+bd/*.bxml
+bd/*_bmstub.v
+bd/*_ooc.xdc
+bd/hdl/
+bd/hw_handoff/
+bd/ip/
+bd/ipshared/
+bd/sim/
+bd/synth/
+bd/ui/
+
+# Vivado generated files next to standalone IP sources
+ip/*/*.bmj
+ip/*/*.v
+ip/*/*.xdc
+ip/*/*.xml
+ip/*/*_bmstub.v
+ip/*/*_sim_netlist.v
+ip/*/*_sim_netlist.vhdl
+ip/*/*_stub.v
+ip/*/*_stub.vhdl
+ip/*/*.vh
+ip/*/hdl/
+ip/*/synth/
+
 # OS/editor
 Thumbs.db
 .DS_Store
