@@ -406,7 +406,7 @@ component wrc_board_swgo is
     --g_tx_streamer_params       : t_tx_streamer_params := c_tx_streamer_params_defaut;
     --g_rx_streamer_params       : t_rx_streamer_params := c_rx_streamer_params_defaut;
     -- memory initialisation file for embedded CPU
-    g_dpram_initf               : string  := "C:\Users\augerlocal\Desktop\swgo_wr\wrc_last.bram";--wrc_phy16.bram";  --(Controllare)
+    g_dpram_initf               : string  := "C:\Users\augerlocal\Desktop\SWGO-multiPMT-firmware\external\white_rabbit\firmware\wrc_last.bram";--wrc_phy16.bram";  --(Controllare)
     -- identification (id and ver) of the layout of words in the generic diag interface
     g_diag_id                   : integer := 0;
     g_diag_ver                  : integer := 0;
@@ -1384,7 +1384,7 @@ wrc_board_swgo_i: entity work.wrc_board_swgo
 --    g_tx_streamer_params       : t_tx_streamer_params := c_tx_streamer_params_defaut;
 --    g_rx_streamer_params       : t_rx_streamer_params := c_rx_streamer_params_defaut;
     -- memory initialisation file for embedded CPU
-    g_dpram_initf               => "C:\Users\augerlocal\Desktop\swgo_wr\wrc.bram",  
+    g_dpram_initf               => "C:\Users\augerlocal\Desktop\SWGO-multiPMT-firmware\external\white_rabbit\firmware\wrc_last.bram",  
     -- identification (id and ver) of the layout of words in the generic diag interface
     g_diag_id                   => 0,
     g_diag_ver                   => 0,
