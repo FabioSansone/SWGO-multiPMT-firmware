@@ -54,3 +54,4 @@ ip/*/synth/
 Thumbs.db
 .DS_Store
 .vscode/
+bin/
