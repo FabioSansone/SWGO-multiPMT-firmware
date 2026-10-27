@@ -63,6 +63,8 @@ constant S :STD_LOGIC_vector(3 downto 0):=x"F";
 attribute keep 								: string;
 attribute keep of q_intermedio_0			: signal is "true";
 attribute keep of q_intermedio_3			: signal is "true";
+attribute keep of q_compatto_sali			: signal is "true";
+attribute keep of q_compatto_scendi			: signal is "true";
 
 ATTRIBUTE LOC			 						: string;
 
@@ -95,7 +97,7 @@ begin
 		i_data => q_carry(I),
 		o_carry => q_carry(I+1),
 		o_digital => q_intermedio_0(I),
-		i_clk => CLK_OUT(I+1),--(7-I) --perché CLK_OUT è definito da 1 a 7 ma il for va da 0 a 6
+		i_clk => CLK_OUT(I+1),--(7-I) --perchï¿½ CLK_OUT ï¿½ definito da 1 a 7 ma il for va da 0 a 6
 		i_reset => RESET
 	);
 

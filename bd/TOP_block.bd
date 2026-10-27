@@ -1,7 +1,7 @@
 {
   "design": {
     "design_info": {
-      "boundary_crc": "0xF6F58E50D91E134A",
+      "boundary_crc": "0x10609028551C64E",
       "device": "xc7z015clg485-2",
       "name": "TOP_block",
       "rev_ctrl_bd_flag": "RevCtrlBdOff",
@@ -958,6 +958,10 @@
           "ASSOCIATED_BUSIF": {
             "value": "S_AXIS_0"
           },
+          "ASSOCIATED_RESET": {
+            "value": "FIFO_AXI_RSTN",
+            "value_src": "default"
+          },
           "CLK_DOMAIN": {
             "value": "TOP_block_CLK_MAIN200",
             "value_src": "default"
@@ -1174,6 +1178,20 @@
         "direction": "O",
         "left": "8",
         "right": "0"
+      },
+      "FIFO_AXI_RSTN": {
+        "type": "rst",
+        "direction": "I",
+        "parameters": {
+          "INSERT_VIP": {
+            "value": "0",
+            "value_src": "default"
+          },
+          "POLARITY": {
+            "value": "ACTIVE_LOW",
+            "value_src": "default"
+          }
+        }
       }
     },
     "components": {
@@ -1181,7 +1199,7 @@
         "vlnv": "xilinx.com:ip:processing_system7:5.5",
         "ip_revision": "6",
         "xci_name": "TOP_block_processing_system7_0_0",
-        "xci_path": "ip\\TOP_block_processing_system7_0_0\\TOP_block_processing_system7_0_0.xci",
+        "xci_path": "ip\\TOP_block_processing_system7_0_0_1\\TOP_block_processing_system7_0_0.xci",
         "inst_hier_path": "processing_system7_0",
         "parameters": {
           "PCW_ACT_APU_PERIPHERAL_FREQMHZ": {
@@ -2208,12 +2226,12 @@
         "vlnv": "xilinx.com:ip:proc_sys_reset:5.0",
         "ip_revision": "16",
         "xci_name": "TOP_block_proc_sys_reset_0_0",
-        "xci_path": "ip\\TOP_block_proc_sys_reset_0_0\\TOP_block_proc_sys_reset_0_0.xci",
+        "xci_path": "ip\\TOP_block_proc_sys_reset_0_0_1\\TOP_block_proc_sys_reset_0_0.xci",
         "inst_hier_path": "proc_sys_reset_0"
       },
       "ps7_0_axi_periph": {
         "vlnv": "xilinx.com:ip:axi_interconnect:2.1",
-        "xci_path": "ip\\TOP_block_ps7_0_axi_periph_0\\TOP_block_ps7_0_axi_periph_0.xci",
+        "xci_path": "ip\\TOP_block_ps7_0_axi_periph_0_1\\TOP_block_ps7_0_axi_periph_0.xci",
         "inst_hier_path": "ps7_0_axi_periph",
         "xci_name": "TOP_block_ps7_0_axi_periph_0",
         "parameters": {
@@ -2390,7 +2408,7 @@
             "vlnv": "xilinx.com:ip:axi_crossbar:2.1",
             "ip_revision": "34",
             "xci_name": "TOP_block_ps7_0_axi_periph_imp_xbar_0",
-            "xci_path": "ip\\TOP_block_ps7_0_axi_periph_imp_xbar_0\\TOP_block_ps7_0_axi_periph_imp_xbar_0.xci",
+            "xci_path": "ip\\TOP_block_ps7_0_axi_periph_imp_xbar_0_1\\TOP_block_ps7_0_axi_periph_imp_xbar_0.xci",
             "inst_hier_path": "ps7_0_axi_periph/xbar",
             "parameters": {
               "NUM_MI": {
@@ -2470,7 +2488,7 @@
                 "vlnv": "xilinx.com:ip:axi_protocol_converter:2.1",
                 "ip_revision": "33",
                 "xci_name": "TOP_block_ps7_0_axi_periph_imp_auto_pc_5",
-                "xci_path": "ip\\TOP_block_ps7_0_axi_periph_imp_auto_pc_5\\TOP_block_ps7_0_axi_periph_imp_auto_pc_5.xci",
+                "xci_path": "ip\\TOP_block_ps7_0_axi_periph_imp_auto_pc_5_1\\TOP_block_ps7_0_axi_periph_imp_auto_pc_5.xci",
                 "inst_hier_path": "ps7_0_axi_periph/s00_couplers/auto_pc",
                 "parameters": {
                   "MI_PROTOCOL": {
@@ -2572,7 +2590,7 @@
                 "vlnv": "xilinx.com:ip:axi_protocol_converter:2.1",
                 "ip_revision": "33",
                 "xci_name": "TOP_block_ps7_0_axi_periph_imp_auto_pc_0",
-                "xci_path": "ip\\TOP_block_ps7_0_axi_periph_imp_auto_pc_0\\TOP_block_ps7_0_axi_periph_imp_auto_pc_0.xci",
+                "xci_path": "ip\\TOP_block_ps7_0_axi_periph_imp_auto_pc_0_1\\TOP_block_ps7_0_axi_periph_imp_auto_pc_0.xci",
                 "inst_hier_path": "ps7_0_axi_periph/m00_couplers/auto_pc",
                 "parameters": {
                   "MI_PROTOCOL": {
@@ -2674,7 +2692,7 @@
                 "vlnv": "xilinx.com:ip:axi_protocol_converter:2.1",
                 "ip_revision": "33",
                 "xci_name": "TOP_block_ps7_0_axi_periph_imp_auto_pc_1",
-                "xci_path": "ip\\TOP_block_ps7_0_axi_periph_imp_auto_pc_1\\TOP_block_ps7_0_axi_periph_imp_auto_pc_1.xci",
+                "xci_path": "ip\\TOP_block_ps7_0_axi_periph_imp_auto_pc_1_1\\TOP_block_ps7_0_axi_periph_imp_auto_pc_1.xci",
                 "inst_hier_path": "ps7_0_axi_periph/m01_couplers/auto_pc",
                 "parameters": {
                   "MI_PROTOCOL": {
@@ -2776,7 +2794,7 @@
                 "vlnv": "xilinx.com:ip:axi_protocol_converter:2.1",
                 "ip_revision": "33",
                 "xci_name": "TOP_block_ps7_0_axi_periph_imp_auto_pc_2",
-                "xci_path": "ip\\TOP_block_ps7_0_axi_periph_imp_auto_pc_2\\TOP_block_ps7_0_axi_periph_imp_auto_pc_2.xci",
+                "xci_path": "ip\\TOP_block_ps7_0_axi_periph_imp_auto_pc_2_1\\TOP_block_ps7_0_axi_periph_imp_auto_pc_2.xci",
                 "inst_hier_path": "ps7_0_axi_periph/m02_couplers/auto_pc",
                 "parameters": {
                   "MI_PROTOCOL": {
@@ -2934,7 +2952,7 @@
                 "vlnv": "xilinx.com:ip:axi_protocol_converter:2.1",
                 "ip_revision": "33",
                 "xci_name": "TOP_block_ps7_0_axi_periph_imp_auto_pc_3",
-                "xci_path": "ip\\TOP_block_ps7_0_axi_periph_imp_auto_pc_3\\TOP_block_ps7_0_axi_periph_imp_auto_pc_3.xci",
+                "xci_path": "ip\\TOP_block_ps7_0_axi_periph_imp_auto_pc_3_1\\TOP_block_ps7_0_axi_periph_imp_auto_pc_3.xci",
                 "inst_hier_path": "ps7_0_axi_periph/m04_couplers/auto_pc",
                 "parameters": {
                   "MI_PROTOCOL": {
@@ -3036,7 +3054,7 @@
                 "vlnv": "xilinx.com:ip:axi_clock_converter:2.1",
                 "ip_revision": "32",
                 "xci_name": "TOP_block_ps7_0_axi_periph_imp_auto_cc_0",
-                "xci_path": "ip\\TOP_block_ps7_0_axi_periph_imp_auto_cc_0\\TOP_block_ps7_0_axi_periph_imp_auto_cc_0.xci",
+                "xci_path": "ip\\TOP_block_ps7_0_axi_periph_imp_auto_cc_0_1\\TOP_block_ps7_0_axi_periph_imp_auto_cc_0.xci",
                 "inst_hier_path": "ps7_0_axi_periph/m05_couplers/auto_cc",
                 "interface_ports": {
                   "S_AXI": {
@@ -3052,7 +3070,7 @@
                 "vlnv": "xilinx.com:ip:axi_protocol_converter:2.1",
                 "ip_revision": "33",
                 "xci_name": "TOP_block_ps7_0_axi_periph_imp_auto_pc_4",
-                "xci_path": "ip\\TOP_block_ps7_0_axi_periph_imp_auto_pc_4\\TOP_block_ps7_0_axi_periph_imp_auto_pc_4.xci",
+                "xci_path": "ip\\TOP_block_ps7_0_axi_periph_imp_auto_pc_4_1\\TOP_block_ps7_0_axi_periph_imp_auto_pc_4.xci",
                 "inst_hier_path": "ps7_0_axi_periph/m05_couplers/auto_pc",
                 "parameters": {
                   "MI_PROTOCOL": {
@@ -3326,7 +3344,7 @@
         "vlnv": "xilinx.com:ip:axis_data_fifo:2.0",
         "ip_revision": "15",
         "xci_name": "TOP_block_axis_data_fifo_0_0",
-        "xci_path": "ip\\TOP_block_axis_data_fifo_0_0\\TOP_block_axis_data_fifo_0_0.xci",
+        "xci_path": "ip\\TOP_block_axis_data_fifo_0_0_1\\TOP_block_axis_data_fifo_0_0.xci",
         "inst_hier_path": "axis_data_fifo_0",
         "parameters": {
           "FIFO_DEPTH": {
@@ -3348,7 +3366,7 @@
       },
       "axi_interconnect_0": {
         "vlnv": "xilinx.com:ip:axi_interconnect:2.1",
-        "xci_path": "ip\\TOP_block_axi_interconnect_0_0\\TOP_block_axi_interconnect_0_0.xci",
+        "xci_path": "ip\\TOP_block_axi_interconnect_0_0_1\\TOP_block_axi_interconnect_0_0.xci",
         "inst_hier_path": "axi_interconnect_0",
         "xci_name": "TOP_block_axi_interconnect_0_0",
         "parameters": {
@@ -3444,7 +3462,7 @@
             "vlnv": "xilinx.com:ip:axi_crossbar:2.1",
             "ip_revision": "34",
             "xci_name": "TOP_block_axi_interconnect_0_imp_xbar_0",
-            "xci_path": "ip\\TOP_block_axi_interconnect_0_imp_xbar_0\\TOP_block_axi_interconnect_0_imp_xbar_0.xci",
+            "xci_path": "ip\\TOP_block_axi_interconnect_0_imp_xbar_0_1\\TOP_block_axi_interconnect_0_imp_xbar_0.xci",
             "inst_hier_path": "axi_interconnect_0/xbar",
             "parameters": {
               "NUM_MI": {
@@ -3638,7 +3656,7 @@
                 "vlnv": "xilinx.com:ip:axi_protocol_converter:2.1",
                 "ip_revision": "33",
                 "xci_name": "TOP_block_axi_interconnect_0_imp_auto_pc_0",
-                "xci_path": "ip\\TOP_block_axi_interconnect_0_imp_auto_pc_0\\TOP_block_axi_interconnect_0_imp_auto_pc_0.xci",
+                "xci_path": "ip\\TOP_block_axi_interconnect_0_imp_auto_pc_0_1\\TOP_block_axi_interconnect_0_imp_auto_pc_0.xci",
                 "inst_hier_path": "axi_interconnect_0/m00_couplers/auto_pc",
                 "parameters": {
                   "MI_PROTOCOL": {
@@ -3758,7 +3776,7 @@
         "vlnv": "xilinx.com:ip:axi_dma:7.1",
         "ip_revision": "34",
         "xci_name": "TOP_block_axi_dma_0_0",
-        "xci_path": "ip\\TOP_block_axi_dma_0_0\\TOP_block_axi_dma_0_0.xci",
+        "xci_path": "ip\\TOP_block_axi_dma_0_0_1\\TOP_block_axi_dma_0_0.xci",
         "inst_hier_path": "axi_dma_0",
         "parameters": {
           "c_include_mm2s": {
@@ -3813,7 +3831,7 @@
         "vlnv": "xilinx.com:module_ref:RunControl_AXI:1.0",
         "ip_revision": "1",
         "xci_name": "TOP_block_RunControl_AXI_0_0",
-        "xci_path": "ip\\TOP_block_RunControl_AXI_0_0\\TOP_block_RunControl_AXI_0_0.xci",
+        "xci_path": "ip\\TOP_block_RunControl_AXI_0_0_1\\TOP_block_RunControl_AXI_0_0.xci",
         "inst_hier_path": "RunControl_AXI_0",
         "reference_info": {
           "ref_type": "hdl",
@@ -4385,7 +4403,7 @@
         "vlnv": "xilinx.com:ip:xlconcat:2.1",
         "ip_revision": "6",
         "xci_name": "TOP_block_xlconcat_0_0",
-        "xci_path": "ip\\TOP_block_xlconcat_0_0\\TOP_block_xlconcat_0_0.xci",
+        "xci_path": "ip\\TOP_block_xlconcat_0_0_1\\TOP_block_xlconcat_0_0.xci",
         "inst_hier_path": "xlconcat_0",
         "parameters": {
           "NUM_PORTS": {
@@ -4397,7 +4415,7 @@
         "vlnv": "xilinx.com:ip:axi_uartlite:2.0",
         "ip_revision": "37",
         "xci_name": "TOP_block_axi_uartlite_0_0",
-        "xci_path": "ip\\TOP_block_axi_uartlite_0_0\\TOP_block_axi_uartlite_0_0.xci",
+        "xci_path": "ip\\TOP_block_axi_uartlite_0_0_1\\TOP_block_axi_uartlite_0_0.xci",
         "inst_hier_path": "axi_uartlite_0",
         "parameters": {
           "C_BAUDRATE": {
@@ -4409,7 +4427,7 @@
         "vlnv": "xilinx.com:ip:axi_dma:7.1",
         "ip_revision": "34",
         "xci_name": "TOP_block_axi_wr_dma_0",
-        "xci_path": "ip\\TOP_block_axi_wr_dma_0\\TOP_block_axi_wr_dma_0.xci",
+        "xci_path": "ip\\TOP_block_axi_wr_dma_0_1\\TOP_block_axi_wr_dma_0.xci",
         "inst_hier_path": "axi_wr_dma",
         "parameters": {
           "c_sg_include_stscntrl_strm": {
@@ -4469,7 +4487,7 @@
         "vlnv": "xilinx.com:ip:smartconnect:1.0",
         "ip_revision": "25",
         "xci_name": "TOP_block_smartconnect_0_0",
-        "xci_path": "ip\\TOP_block_smartconnect_0_0\\TOP_block_smartconnect_0_0.xci",
+        "xci_path": "ip\\TOP_block_smartconnect_0_0_1\\TOP_block_smartconnect_0_0.xci",
         "inst_hier_path": "smartconnect_0",
         "parameters": {
           "NUM_SI": {
@@ -4562,7 +4580,7 @@
         "vlnv": "xilinx.com:ip:axis_clock_converter:1.1",
         "ip_revision": "34",
         "xci_name": "TOP_block_axis_clock_converter_0_0",
-        "xci_path": "ip\\TOP_block_axis_clock_converter_0_0\\TOP_block_axis_clock_converter_0_0.xci",
+        "xci_path": "ip\\TOP_block_axis_clock_converter_0_0_1\\TOP_block_axis_clock_converter_0_0.xci",
         "inst_hier_path": "axis_clock_converter_0",
         "interface_ports": {
           "S_AXIS": {
@@ -4578,7 +4596,7 @@
         "vlnv": "xilinx.com:ip:axis_clock_converter:1.1",
         "ip_revision": "34",
         "xci_name": "TOP_block_axis_clock_converter_1_0",
-        "xci_path": "ip\\TOP_block_axis_clock_converter_1_0\\TOP_block_axis_clock_converter_1_0.xci",
+        "xci_path": "ip\\TOP_block_axis_clock_converter_1_0_1\\TOP_block_axis_clock_converter_1_0.xci",
         "inst_hier_path": "axis_clock_converter_1",
         "interface_ports": {
           "S_AXIS": {
@@ -4684,8 +4702,8 @@
       },
       "ps7_0_axi_periph_M00_AXI": {
         "interface_ports": [
-          "RunControl_AXI_0/S_AXI",
-          "ps7_0_axi_periph/M00_AXI"
+          "ps7_0_axi_periph/M00_AXI",
+          "RunControl_AXI_0/S_AXI"
         ]
       },
       "ps7_0_axi_periph_M01_AXI": {
@@ -5208,12 +5226,10 @@
         "ports": [
           "proc_sys_reset_0/peripheral_aresetn",
           "peripheral_aresetn",
-          "axi_dma_0/axi_resetn",
           "axi_interconnect_0/ARESETN",
           "axi_interconnect_0/S00_ARESETN",
           "axi_interconnect_0/M00_ARESETN",
           "axi_interconnect_0/S01_ARESETN",
-          "axis_data_fifo_0/s_axis_aresetn",
           "ps7_0_axi_periph/ARESETN",
           "ps7_0_axi_periph/S00_ARESETN",
           "ps7_0_axi_periph/M00_ARESETN",
@@ -5287,6 +5303,13 @@
           "axi_uartlite_0/rx"
         ]
       },
+      "s_axis_aresetn_0_1": {
+        "ports": [
+          "FIFO_AXI_RSTN",
+          "axis_data_fifo_0/s_axis_aresetn",
+          "axi_dma_0/axi_resetn"
+        ]
+      },
       "xlconcat_0_dout": {
         "ports": [
           "xlconcat_0/dout",
@@ -5320,8 +5343,8 @@
               },
               "SEG_RunControl_AXI_0_reg0": {
                 "address_block": "/RunControl_AXI_0/S_AXI/reg0",
-                "offset": "0x40000000",
-                "range": "4K"
+                "offset": "0x43D00000",
+                "range": "64K"
               },
               "SEG_axi_dma_0_Reg": {
                 "address_block": "/axi_dma_0/S_AXI_LITE/Reg",

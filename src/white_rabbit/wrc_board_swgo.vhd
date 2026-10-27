@@ -62,7 +62,7 @@ entity wrc_board_swgo is
     --g_tx_streamer_params       : t_tx_streamer_params := c_tx_streamer_params_defaut;
     --g_rx_streamer_params       : t_rx_streamer_params := c_rx_streamer_params_defaut;
     -- memory initialisation file for embedded CPU
-    g_dpram_initf               : string  := "C:\Users\augerlocal\Desktop\SWGO-multiPMT-firmware\external\white_rabbit\firmware\wrc_last.bram";  --(Controllare)
+    g_dpram_initf               : string  := "wrc_last.bram";  --(Controllare)
     -- identification (id and ver) of the layout of words in the generic diag interface
     g_diag_id                   : integer := 0;
     g_diag_ver                  : integer := 0;

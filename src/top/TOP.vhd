@@ -136,13 +136,13 @@ entity TOP is
     EXT_TRG_N           :       in      STD_LOGIC;
     
     -----------------------------------------------------------------------
-    --EXT_TRG from outside to gate Trigger and Pulse
-    --EXT_TRG             :       in       STD_LOGIC;  --Nuovo
+--    EXT_TRG from outside to gate Trigger and Pulse
+    EXT_TRG             :       in       STD_LOGIC;  --Nuovo
     -----------------------------------------------------------------------
     
     -----------------------------------------------------------------------
     --Trigger Out for Debug
-    --OUT_TRG            :       out       STD_LOGIC;  --Nuovo
+    OUT_TRG            :       out       STD_LOGIC;  --Nuovo
     -----------------------------------------------------------------------
     SPI_CS				:	out		STD_LOGIC;
     SPI_SCLK				:	out		STD_LOGIC;
@@ -171,8 +171,8 @@ entity TOP is
     -----------------------------------------------------------------------
     CLK20_VCXO          :       in      STD_LOGIC;
     
-    PPS_OUT_WR			:		out 	STD_LOGIC;
-    WR_CLK				:		out 	STD_LOGIC;
+--    PPS_OUT_WR			:		out 	STD_LOGIC;
+--    WR_CLK				:		out 	STD_LOGIC;
     
     
     PLL125_REF_P        :       in      STD_LOGIC;
@@ -381,7 +381,10 @@ component TOP_block_wrapper is
     S_AXIS_WBS_TO_AXIS_tkeep : in STD_LOGIC_VECTOR ( 3 downto 0 );
     S_AXIS_WBS_TO_AXIS_tlast : in STD_LOGIC;
     S_AXIS_WBS_TO_AXIS_tready : out STD_LOGIC;
-    S_AXIS_WBS_TO_AXIS_tvalid : in STD_LOGIC
+    S_AXIS_WBS_TO_AXIS_tvalid : in STD_LOGIC;
+    
+    
+    FIFO_AXI_RSTN : in STD_LOGIC
 
 
   );
@@ -406,7 +409,7 @@ component wrc_board_swgo is
     --g_tx_streamer_params       : t_tx_streamer_params := c_tx_streamer_params_defaut;
     --g_rx_streamer_params       : t_rx_streamer_params := c_rx_streamer_params_defaut;
     -- memory initialisation file for embedded CPU
-    g_dpram_initf               : string  := "C:\Users\augerlocal\Desktop\SWGO-multiPMT-firmware\external\white_rabbit\firmware\wrc_last.bram";--wrc_phy16.bram";  --(Controllare)
+    g_dpram_initf               : string  := "wrc_last.bram";--wrc_phy16.bram";  --(Controllare)
     -- identification (id and ver) of the layout of words in the generic diag interface
     g_diag_id                   : integer := 0;
     g_diag_ver                  : integer := 0;
@@ -1100,7 +1103,7 @@ signal pps_p_out: std_logic;
 signal pps_led_out: std_logic;
 signal link_ok_out: std_logic;
 
-
+signal rc_reset_pipe_i    : std_logic_vector(1 downto 0) := (others => '1');
 
 signal UART_LB	:	STD_LOGIC;
 signal flash_cs_n : std_logic;
@@ -1119,10 +1122,10 @@ begin
 
 
 
-PPS_OUT_WR <= pps_p_out;
-WR_CLK <= s00_axi_aclk_out;
+--PPS_OUT_WR <= pps_p_out;
+--WR_CLK <= s00_axi_aclk_out;
 
-trigger_signal <= trg_in_ext; --when trg_mux = '0' else EXT_TRG;
+trigger_signal <= trg_in_ext when trg_mux = '0' else EXT_TRG;
 trg_in_ext <= trg_in_ext_int when trg_edge_mux = '0' else (not trg_in_ext_int);
 
 TOP_block_i: component TOP_block_wrapper
@@ -1309,7 +1312,10 @@ TOP_block_i: component TOP_block_wrapper
 	  S_AXIS_WBS_TO_AXIS_tkeep => "1111", --S_AXIS_WBS_TO_AXIS_tkeep,
 	  S_AXIS_WBS_TO_AXIS_tlast => S_AXIS_WBS_TO_AXIS_tlast,
 	  S_AXIS_WBS_TO_AXIS_tready => S_AXIS_WBS_TO_AXIS_tready,
-	  S_AXIS_WBS_TO_AXIS_tvalid => S_AXIS_WBS_TO_AXIS_tvalid
+	  S_AXIS_WBS_TO_AXIS_tvalid => S_AXIS_WBS_TO_AXIS_tvalid,
+	  
+	  
+	  FIFO_AXI_RSTN => s_axis_aresetn_0
                
     );
 
@@ -1384,7 +1390,7 @@ wrc_board_swgo_i: entity work.wrc_board_swgo
 --    g_tx_streamer_params       : t_tx_streamer_params := c_tx_streamer_params_defaut;
 --    g_rx_streamer_params       : t_rx_streamer_params := c_rx_streamer_params_defaut;
     -- memory initialisation file for embedded CPU
-    g_dpram_initf               => "C:\Users\augerlocal\Desktop\SWGO-multiPMT-firmware\external\white_rabbit\firmware\wrc_last.bram",  
+    g_dpram_initf               => "wrc_last.bram",  
     -- identification (id and ver) of the layout of words in the generic diag interface
     g_diag_id                   => 0,
     g_diag_ver                   => 0,
@@ -1698,7 +1704,7 @@ inst_axis_to_wbs: entity work.axis_wbstreamers_bridge
  
         );
     
-    --OUT_TRG <= trg_out_ext; --Nuovo
+    OUT_TRG <= trg_out_ext; --Nuovo
     trg_out_ext_star <= trg_out_ext or (not en_gate(1)); --Nuovo
     trg_out_ext_pulser <= trg_out_ext or (not en_gate(2)); --Nuovo
 
@@ -1882,7 +1888,19 @@ inst_axis_to_wbs: entity work.axis_wbstreamers_bridge
       S => '0'     -- 1-bit set input
    );
    
-   reset_rc <= en_gate(3);
+   
+   reset_sync : process(CLK_OUT(0), en_gate(3))
+	begin
+		if en_gate(3) = '1' then
+			rc_reset_pipe_i <= (others => '1');
+	
+		elsif rising_edge(CLK_OUT(0)) then
+			rc_reset_pipe_i(0) <= '0';
+			rc_reset_pipe_i(1) <= rc_reset_pipe_i(0);
+		end if;
+	end process;
+   
+   reset_rc <= rc_reset_pipe_i(1);
    --reset_fifo <= rst_out_ext; --reset;--AXI_Reset; --or rst_out_ext;
    --s_axis_aresetn_0 <= peripheral_aresetn(0) and (not rst_out_ext) ;
     --rst_tlast <= peripheral_aresetn(0) and (not rst_out_ext) ;
@@ -1913,10 +1931,10 @@ inst_axis_to_wbs: entity work.axis_wbstreamers_bridge
       FIFO_nEmpty_32 <= not FIFO_Empty_32;
 
     
-    GEN_WR_EN : process (CLK_OUT(0), wr_en_fifo, flush_tlast, tlast_cnt, check_flush)
+    GEN_WR_EN : process (CLK_OUT(0), rst_fifo32, wr_en_fifo, flush_tlast, tlast_cnt, check_flush)
     begin
-    
-    if (peripheral_aresetn(0) = '0') then
+      if (rst_fifo32 = '1') then
+    --if (peripheral_aresetn(0) = '0') then
         wr_en_fifo_tlast <= '0';
         check_flush <= '0';
         DATA_128bit_sync <= (others => '0');
@@ -1941,9 +1959,10 @@ inst_axis_to_wbs: entity work.axis_wbstreamers_bridge
     end process;
     
       
-    GEN_COUNTER : process (CLK_OUT(0),  peripheral_aresetn)
+    GEN_COUNTER : process (CLK_OUT(0),  rst_fifo32, peripheral_aresetn)
     begin
-        if  (peripheral_aresetn(0) = '0') then --tentativo modifica per reset
+          if (rst_fifo32 = '1') then
+        --if  (peripheral_aresetn(0) = '0') then --tentativo modifica per reset
             tlast_cnt	<= 0;									   -- Clear counter
             AXI_STR_RXD_0_tlast_int <= '0';
             --RD_EN_FIFO <= '0';

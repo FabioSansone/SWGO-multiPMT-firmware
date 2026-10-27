@@ -65,6 +65,9 @@ signal valid_alto : std_logic;
 attribute keep : string;
 attribute keep of time_sig : signal is "true";
 attribute keep of conta_alto : signal is "true";
+attribute keep of valid_time : signal is "true";
+attribute keep of valid_alto : signal is "true";
+attribute keep of state : signal is "true";
 
 begin
 

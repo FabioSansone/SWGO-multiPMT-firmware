@@ -1,4 +1,5 @@
 create_property async_reg net -type string
+
 set_property ASYNC_REG true [get_cells sync/rst*];
 
 
@@ -150,13 +151,13 @@ set_property -dict {PACKAGE_PIN W16 IOSTANDARD LVCMOS33} [get_ports {OVC_CH[5]}]
 
 set_property -dict {PACKAGE_PIN C5 IOSTANDARD LVCMOS33} [get_ports {OVC_CH[6]}]
 
-#set_property -dict {PACKAGE_PIN B8 IOSTANDARD LVCMOS33} [get_ports EXT_TRG]
-#set_property CLOCK_DEDICATED_ROUTE FALSE [get_nets EXT_TRG]
-#set_property async_reg TRUE [get_nets EXT_TRG]
+set_property -dict {PACKAGE_PIN B8 IOSTANDARD LVCMOS33} [get_ports EXT_TRG]
+set_property CLOCK_DEDICATED_ROUTE FALSE [get_nets EXT_TRG]
+set_property async_reg TRUE [get_nets EXT_TRG]
 
-set_property -dict {PACKAGE_PIN B8 IOSTANDARD LVCMOS33} [get_ports WR_CLK]
-set_property CLOCK_DEDICATED_ROUTE FALSE [get_nets WR_CLK]
-set_property async_reg TRUE [get_nets WR_CLK]
+#set_property -dict {PACKAGE_PIN B8 IOSTANDARD LVCMOS33} [get_ports WR_CLK]
+#set_property CLOCK_DEDICATED_ROUTE FALSE [get_nets WR_CLK]
+#set_property async_reg TRUE [get_nets WR_CLK]
 
 set_property async_reg TRUE [get_nets trigger_signal]
 set_property async_reg TRUE [get_nets trg_in_ext]
@@ -164,7 +165,7 @@ set_property async_reg TRUE [get_nets EXT_TRG_P]
 set_property async_reg TRUE [get_nets EXT_TRG_N]
 
 
-#set_property -dict {PACKAGE_PIN C8 IOSTANDARD LVCMOS33} [get_ports OUT_TRG]
+set_property -dict {PACKAGE_PIN C8 IOSTANDARD LVCMOS33} [get_ports OUT_TRG]
 
 set_property -dict {PACKAGE_PIN D7 IOSTANDARD LVCMOS33} [get_ports SPI_CS]
 set_property -dict {PACKAGE_PIN A7 IOSTANDARD LVCMOS33} [get_ports SPI_MOSI]
@@ -224,13 +225,8 @@ set_property -dict {PACKAGE_PIN AB13 IOSTANDARD LVCMOS33} [get_ports SFP_DET]
 set_property -dict {PACKAGE_PIN W12 IOSTANDARD LVCMOS33} [get_ports SFP_WR_SCL]
 set_property -dict {PACKAGE_PIN W13 IOSTANDARD LVCMOS33} [get_ports SFP_WR_SDA]
 
-set_property -dict {PACKAGE_PIN C8 IOSTANDARD LVCMOS33} [get_ports PPS_OUT_WR]
+#set_property -dict {PACKAGE_PIN C8 IOSTANDARD LVCMOS33} [get_ports PPS_OUT_WR]
 #set_property -dict {PACKAGE_PIN H4 IOSTANDARD LVCMOS33} [get_ports 10M_WR]
-
-
-
-
-
 
 
 
@@ -238,26 +234,52 @@ set_property -dict {PACKAGE_PIN C8 IOSTANDARD LVCMOS33} [get_ports PPS_OUT_WR]
 
 create_debug_core u_ila_0 ila
 set_property ALL_PROBE_SAME_MU true [get_debug_cores u_ila_0]
-set_property ALL_PROBE_SAME_MU_CNT 4 [get_debug_cores u_ila_0]
-set_property C_ADV_TRIGGER true [get_debug_cores u_ila_0]
-set_property C_DATA_DEPTH 2048 [get_debug_cores u_ila_0]
+set_property ALL_PROBE_SAME_MU_CNT 2 [get_debug_cores u_ila_0]
+set_property C_ADV_TRIGGER false [get_debug_cores u_ila_0]
+set_property C_DATA_DEPTH 1024 [get_debug_cores u_ila_0]
 set_property C_EN_STRG_QUAL true [get_debug_cores u_ila_0]
 set_property C_INPUT_PIPE_STAGES 0 [get_debug_cores u_ila_0]
 set_property C_TRIGIN_EN false [get_debug_cores u_ila_0]
 set_property C_TRIGOUT_EN false [get_debug_cores u_ila_0]
 set_property port_width 1 [get_debug_ports u_ila_0/clk]
-connect_debug_port u_ila_0/clk [get_nets [list multiphase_clock/inst/clk_out1]]
+connect_debug_port u_ila_0/clk [get_nets [list {inst_MULTYCHANNEL/pp1[0].Inst_single_channel/Inst_CS_latch/Inst_OSCILLATORE/FREQ}]]
 set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe0]
 set_property port_width 1 [get_debug_ports u_ila_0/probe0]
-connect_debug_port u_ila_0/probe0 [get_nets [list {inst_MULTYCHANNEL/pp1[5].Inst_single_channel/valid_energia}]]
-create_debug_port u_ila_0 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe1]
-set_property port_width 1 [get_debug_ports u_ila_0/probe1]
-connect_debug_port u_ila_0/probe1 [get_nets [list {inst_MULTYCHANNEL/pp1[5].Inst_single_channel/valid_gate}]]
-create_debug_port u_ila_0 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe2]
-set_property port_width 1 [get_debug_ports u_ila_0/probe2]
-connect_debug_port u_ila_0/probe2 [get_nets [list {inst_MULTYCHANNEL/pp1[5].Inst_single_channel/valid_time}]]
+connect_debug_port u_ila_0/probe0 [get_nets [list {inst_MULTYCHANNEL/pp1[0].Inst_single_channel/time_t}]]
+create_debug_core u_ila_1 ila
+set_property ALL_PROBE_SAME_MU true [get_debug_cores u_ila_1]
+set_property ALL_PROBE_SAME_MU_CNT 2 [get_debug_cores u_ila_1]
+set_property C_ADV_TRIGGER false [get_debug_cores u_ila_1]
+set_property C_DATA_DEPTH 1024 [get_debug_cores u_ila_1]
+set_property C_EN_STRG_QUAL true [get_debug_cores u_ila_1]
+set_property C_INPUT_PIPE_STAGES 0 [get_debug_cores u_ila_1]
+set_property C_TRIGIN_EN false [get_debug_cores u_ila_1]
+set_property C_TRIGOUT_EN false [get_debug_cores u_ila_1]
+set_property port_width 1 [get_debug_ports u_ila_1/clk]
+connect_debug_port u_ila_1/clk [get_nets [list multiphase_clock/inst/clk_out1]]
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe0]
+set_property port_width 5 [get_debug_ports u_ila_1/probe0]
+connect_debug_port u_ila_1/probe0 [get_nets [list {inst_MULTYCHANNEL/pp1[0].Inst_single_channel/Inst_blocco_time/Inst_flip_flop_time/q_compatto_scendi[0]} {inst_MULTYCHANNEL/pp1[0].Inst_single_channel/Inst_blocco_time/Inst_flip_flop_time/q_compatto_scendi[1]} {inst_MULTYCHANNEL/pp1[0].Inst_single_channel/Inst_blocco_time/Inst_flip_flop_time/q_compatto_scendi[2]} {inst_MULTYCHANNEL/pp1[0].Inst_single_channel/Inst_blocco_time/Inst_flip_flop_time/q_compatto_scendi[3]} {inst_MULTYCHANNEL/pp1[0].Inst_single_channel/Inst_blocco_time/Inst_flip_flop_time/q_compatto_scendi[4]}]]
+create_debug_port u_ila_1 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe1]
+set_property port_width 5 [get_debug_ports u_ila_1/probe1]
+connect_debug_port u_ila_1/probe1 [get_nets [list {inst_MULTYCHANNEL/pp1[0].Inst_single_channel/Inst_blocco_time/Inst_flip_flop_time/q_compatto_sali[0]} {inst_MULTYCHANNEL/pp1[0].Inst_single_channel/Inst_blocco_time/Inst_flip_flop_time/q_compatto_sali[1]} {inst_MULTYCHANNEL/pp1[0].Inst_single_channel/Inst_blocco_time/Inst_flip_flop_time/q_compatto_sali[2]} {inst_MULTYCHANNEL/pp1[0].Inst_single_channel/Inst_blocco_time/Inst_flip_flop_time/q_compatto_sali[3]} {inst_MULTYCHANNEL/pp1[0].Inst_single_channel/Inst_blocco_time/Inst_flip_flop_time/q_compatto_sali[4]}]]
+create_debug_port u_ila_1 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe2]
+set_property port_width 6 [get_debug_ports u_ila_1/probe2]
+connect_debug_port u_ila_1/probe2 [get_nets [list {inst_MULTYCHANNEL/pp1[0].Inst_single_channel/Inst_blocco_time/conta_alto[0]} {inst_MULTYCHANNEL/pp1[0].Inst_single_channel/Inst_blocco_time/conta_alto[1]} {inst_MULTYCHANNEL/pp1[0].Inst_single_channel/Inst_blocco_time/conta_alto[2]} {inst_MULTYCHANNEL/pp1[0].Inst_single_channel/Inst_blocco_time/conta_alto[3]} {inst_MULTYCHANNEL/pp1[0].Inst_single_channel/Inst_blocco_time/conta_alto[4]} {inst_MULTYCHANNEL/pp1[0].Inst_single_channel/Inst_blocco_time/conta_alto[5]}]]
+create_debug_port u_ila_1 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe3]
+set_property port_width 1 [get_debug_ports u_ila_1/probe3]
+connect_debug_port u_ila_1/probe3 [get_nets [list {inst_MULTYCHANNEL/pp1[0].Inst_single_channel/Time_o_Pulser}]]
+create_debug_port u_ila_1 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe4]
+set_property port_width 1 [get_debug_ports u_ila_1/probe4]
+connect_debug_port u_ila_1/probe4 [get_nets [list {inst_MULTYCHANNEL/pp1[0].Inst_single_channel/Inst_blocco_time/valid_time}]]
+create_debug_port u_ila_1 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe5]
+set_property port_width 1 [get_debug_ports u_ila_1/probe5]
+connect_debug_port u_ila_1/probe5 [get_nets [list {inst_MULTYCHANNEL/pp1[0].Inst_single_channel/Inst_blocco_time/valid_alto}]]
 set_property C_CLK_INPUT_FREQ_HZ 300000000 [get_debug_cores dbg_hub]
 set_property C_ENABLE_CLK_DIVIDER false [get_debug_cores dbg_hub]
 set_property C_USER_SCAN_CHAIN 1 [get_debug_cores dbg_hub]
