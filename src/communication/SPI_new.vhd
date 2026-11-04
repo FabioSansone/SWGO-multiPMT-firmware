@@ -16,6 +16,9 @@ use IEEE.std_logic_unsigned.all;
 
 
 entity SPI_ADC_MS is
+	Generic (
+		FREQ_DIV: in STD_LOGIC_VECTOR(7 downto 0) := "00100111" --00000011 (3 starting value)
+	);
     Port ( CLK      : in STD_LOGIC;
            RESET    : in STD_LOGIC;
            
@@ -24,6 +27,7 @@ entity SPI_ADC_MS is
            SCLK     : out STD_LOGIC;
            SDI   : in STD_LOGIC;
            CS       : out STD_LOGIC;
+           
          -- OUT
            DATA  : out STD_LOGIC_VECTOR (13 downto 0);
            D_Valid  : out STD_LOGIC;
@@ -45,8 +49,10 @@ signal end_Conv         : std_logic;
 signal Conta            : std_logic_vector (4 downto 0);
 
 signal Conta_acq    :   integer range 0 to 50;
-signal Conta_SCLK   :   integer range 0 to  3; 
+signal Conta_SCLK   :   integer range 0 to  255; 
 signal Shift_Data    : std_logic_vector (13 downto 0);
+
+signal freq_div_int: integer range 0 to 255;
 
 attribute keep : string;
 attribute keep of STATO : signal is "true";
@@ -67,6 +73,7 @@ begin
         Conta <= (others => '0');
         DATA <= (others => '0');
         STATO <= Attesa;
+        Conta_SCLK <= 0;
         
 	elsif rising_edge(CLK) then
         Start_r     <= START;
@@ -83,6 +90,8 @@ begin
             int_CS <= '0'; --Cambio
             D_Valid <= '0';
             BUSY <= '0';
+            freq_div_int <= to_integer(unsigned(FREQ_DIV));
+            Conta_SCLK <= 0;
             --DATA <= (others => '0');
             Conta <= (others => '0');
             --insert logic here
@@ -110,7 +119,7 @@ begin
             if Conta = 15 then
                 STATO <= Fine;
             else
-                if Conta_SCLK = 3 then
+                if Conta_SCLK = freq_div_int then
                     STATO <= CK1;
                     Conta_SCLK <= 0;
                     Conta <= Conta +1;
@@ -128,7 +137,7 @@ begin
             
         when CK1 =>
             --assegnazione valori segnali
-            if Conta_SCLK = 3 then
+            if Conta_SCLK = freq_div_int  then
                 STATO <= CK0;
                 Conta_SCLK <= 0;
             else
