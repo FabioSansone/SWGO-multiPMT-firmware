@@ -17,7 +17,7 @@ use IEEE.std_logic_unsigned.all;
 
 entity SPI_ADC_MS is
 	Generic (
-		FREQ_DIV: in STD_LOGIC_VECTOR(7 downto 0) := "00100111" --00000011 (3 starting value)
+		FREQ_DIV: in STD_LOGIC_VECTOR(7 downto 0) := "00100111" --39 for 2.5MHz SCLK [--00000011 (3 starting value)]
 	);
     Port ( CLK      : in STD_LOGIC;
            RESET    : in STD_LOGIC;
