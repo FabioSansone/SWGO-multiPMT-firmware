@@ -34,6 +34,7 @@ use work.endpoint_pkg.all;
 use work.gencores_pkg.all;
 use work.wr_xilinx_pkg.all;
 use work.wr_timecode_pkg.all;
+use work.gtp_shared_pkg.all;
 
 library unisim;
 use unisim.vcomponents.all;
@@ -160,7 +161,10 @@ entity xwrc_platform_xilinx is
     -- Aux clock generation, can be left unconnecting if aux timing is not used
     serdes_i              : in std_logic_vector(7 downto 0) := (others => '0');
     aux_timing_serdes_locked_o  : out std_logic;  --serdes pll locked indicator to wr_timecodes
-    serdes_o              : out std_logic
+    serdes_o              : out std_logic;
+    -- Shared GTPE2_COMMON (artix7/GTP only): PLL0 for other GTP users
+    gtp_pll0_ctrl_i       : in  t_gtp_pll0_ctrl := c_gtp_pll0_ctrl_default;
+    gtp_common_o          : out t_gtp_common_out
     );
 
 end entity xwrc_platform_xilinx;
@@ -793,7 +797,10 @@ begin  -- architecture rtl
         pad_rxn_i => sfp_rxn_i,
         pad_rxp_i => sfp_rxp_i,
 
-        tx_locked_o   => clk_ref_locked);
+        tx_locked_o   => clk_ref_locked,
+
+        gtp_pll0_ctrl_i => gtp_pll0_ctrl_i,
+        gtp_common_o    => gtp_common_o);
 
     clk_125m_ref_o       <= clk_ref;
     clk_ref_locked_o     <= clk_ref_locked;

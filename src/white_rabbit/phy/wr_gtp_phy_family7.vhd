@@ -34,6 +34,7 @@ use unisim.vcomponents.all;
 library work;
 
 use work.disparity_gen_pkg.all;
+use work.gtp_shared_pkg.all;
 
 entity wr_gtp_phy_family7 is
   generic (
@@ -93,7 +94,11 @@ entity wr_gtp_phy_family7 is
     pad_txn_o        : out  std_logic;
     pad_txp_o        : out  std_logic;
 
-    rdy_o            : out  std_logic
+    rdy_o            : out  std_logic;
+
+    -- Shared GTPE2_COMMON: PLL0 control in, common clocks out
+    gtp_pll0_ctrl_i  : in   t_gtp_pll0_ctrl := c_gtp_pll0_ctrl_default;
+    gtp_common_o     : out  t_gtp_common_out
   );
 end entity wr_gtp_phy_family7;
 
@@ -230,9 +235,9 @@ architecture structure of wr_gtp_phy_family7 is
       GT0_PLL1LOCK_OUT         : out std_logic;
       GT0_PLL1LOCKDETCLK_IN    : in  std_logic;
       GT0_PLL1REFCLKLOST_OUT   : out std_logic;
-      GT0_PLL1RESET_IN         : in  std_logic
-  
-  
+      GT0_PLL1RESET_IN         : in  std_logic;
+      GTP_PLL0_CTRL_IN         : in  t_gtp_pll0_ctrl := c_gtp_pll0_ctrl_default;
+      GTP_COMMON_OUT           : out t_gtp_common_out
   );
   end component whiterabbit_gtpe2_channel_wrapper;
   
@@ -443,7 +448,9 @@ begin
     GT0_PLL1LOCK_OUT         =>  pll_locked_i,
     GT0_PLL1LOCKDETCLK_IN    =>  '0',
     GT0_PLL1REFCLKLOST_OUT   =>  open,
-    GT0_PLL1RESET_IN         =>  ready_for_reset
+    GT0_PLL1RESET_IN         =>  ready_for_reset,
+    GTP_PLL0_CTRL_IN         =>  gtp_pll0_ctrl_i,
+    GTP_COMMON_OUT           =>  gtp_common_o
   );
   
   U_Bitslide : gtp_bitslide

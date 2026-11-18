@@ -66,6 +66,7 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 library UNISIM;
 use UNISIM.VCOMPONENTS.ALL;
+use work.gtp_shared_pkg.all;
 
 
 --***************************** Entity Declaration ****************************
@@ -151,7 +152,10 @@ port
     GT0_PLL1LOCK_OUT                        : out  std_logic;
     GT0_PLL1LOCKDETCLK_IN                   : in   std_logic;
     GT0_PLL1REFCLKLOST_OUT                  : out  std_logic;
-    GT0_PLL1RESET_IN                        : in   std_logic
+    GT0_PLL1RESET_IN                        : in   std_logic;
+    -------------- Shared GTPE2_COMMON: PLL0 for other GTP users --------------
+    GTP_PLL0_CTRL_IN                        : in   t_gtp_pll0_ctrl := c_gtp_pll0_ctrl_default;
+    GTP_COMMON_OUT                          : out  t_gtp_common_out
 
 
 );
@@ -279,9 +283,9 @@ port
 end component;
 
 
-    constant PLL0_FBDIV_IN      :   integer := 1;
+    constant PLL0_FBDIV_IN      :   integer := 4;  -- PLL0 used by AXI Ethernet (1.25 Gb/s)
     constant PLL1_FBDIV_IN      :   integer := 4;
-    constant PLL0_FBDIV_45_IN   :   integer := 4;
+    constant PLL0_FBDIV_45_IN   :   integer := 5;
     constant PLL1_FBDIV_45_IN   :   integer := 5;
     constant PLL0_REFCLK_DIV_IN :   integer := 1;
     constant PLL1_REFCLK_DIV_IN :   integer := 1;
@@ -296,7 +300,13 @@ begin
     gt0_pll0clk_i    <= gt0_pll0outclk_i;  
     gt0_pll0refclk_i <= gt0_pll0outrefclk_i; 
     gt0_pll1clk_i    <= gt0_pll1outclk_i;  
-    gt0_pll1refclk_i <= gt0_pll1outrefclk_i; 
+    gt0_pll1refclk_i <= gt0_pll1outrefclk_i;
+
+    -- Shared GTPE2_COMMON outputs (PLL0 -> AXI Ethernet, PLL1 -> WR)
+    GTP_COMMON_OUT.pll0_outclk    <= gt0_pll0outclk_i;
+    GTP_COMMON_OUT.pll0_outrefclk <= gt0_pll0outrefclk_i;
+    GTP_COMMON_OUT.pll1_outclk    <= gt0_pll1outclk_i;
+    GTP_COMMON_OUT.pll1_outrefclk <= gt0_pll1outrefclk_i; 
       
     gt0_rst_i        <= GT0_PLL1RESET_IN;
    
@@ -395,7 +405,7 @@ begin
     (
             -- Simulation attributes
             SIM_RESET_SPEEDUP    => WRAPPER_SIM_GTRESET_SPEEDUP,
-            SIM_PLL0REFCLK_SEL   => ("001"),
+            SIM_PLL0REFCLK_SEL   => ("010"),  -- PLL0 <- GTREFCLK1
             SIM_PLL1REFCLK_SEL   => ("001"),
             SIM_VERSION          => ("1.0"),
 
@@ -444,7 +454,7 @@ begin
         GTEASTREFCLK1                   =>      tied_to_ground_i,
         GTGREFCLK1                      =>      tied_to_ground_i,
         GTREFCLK0                       =>      GT0_GTREFCLK0_IN,
-        GTREFCLK1                       =>      tied_to_ground_i,
+        GTREFCLK1                       =>      GTP_PLL0_CTRL_IN.refclk1,
         GTWESTREFCLK0                   =>      tied_to_ground_i,
         GTWESTREFCLK1                   =>      tied_to_ground_i,
         PLL0OUTCLK                      =>      gt0_pll0outclk_i,
@@ -453,13 +463,13 @@ begin
         PLL1OUTREFCLK                   =>      gt0_pll1outrefclk_i,
         -------------------------- Common Block - PLL Ports ------------------------
         PLL0FBCLKLOST                   =>      open,
-        PLL0LOCK                        =>      open,
-        PLL0LOCKDETCLK                  =>      tied_to_ground_i,
+        PLL0LOCK                        =>      GTP_COMMON_OUT.pll0_lock,
+        PLL0LOCKDETCLK                  =>      GTP_PLL0_CTRL_IN.pll0_lockdetclk,
         PLL0LOCKEN                      =>      tied_to_vcc_i,
-        PLL0PD                          =>      '1',
-        PLL0REFCLKLOST                  =>      open,
-        PLL0REFCLKSEL                   =>      "001",
-        PLL0RESET                       =>      tied_to_ground_i,
+        PLL0PD                          =>      GTP_PLL0_CTRL_IN.pll0_pd,
+        PLL0REFCLKLOST                  =>      GTP_COMMON_OUT.pll0_refclklost,
+        PLL0REFCLKSEL                   =>      "010",  -- GTREFCLK1
+        PLL0RESET                       =>      GTP_PLL0_CTRL_IN.pll0_reset,
         PLL1FBCLKLOST                   =>      open,
         PLL1LOCK                        =>      GT0_PLL1LOCK_OUT,
         PLL1LOCKDETCLK                  =>      GT0_PLL1LOCKDETCLK_IN,

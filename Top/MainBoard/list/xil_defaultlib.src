@@ -29,6 +29,7 @@ src/communication/SPI_new.vhd 93
 src/communication/RX.vhd 93
 src/communication/TX.vhd 93
 src/communication/RS232_come_USB.vhd 93
+src/communication/eth_gtp_support.vhd 93
 
 src/control/Boot_MCU_FE.vhd 93
 
@@ -45,6 +46,7 @@ src/white_rabbit/WishboneAXI_v0_1_S_AXI4_LITE.vhd 93
 src/white_rabbit/wbstreamers_axis_bridge.vhd 93
 src/white_rabbit/axis_wbstreamers_bridge.vhd 93
 
+src/white_rabbit/phy/gtp_shared_pkg.vhd 93
 src/white_rabbit/phy/wr_gtp_phy_family7.vhd 93
 src/white_rabbit/phy/whiterabbit_gtpe2_channel_wrapper.vhd 93
 src/white_rabbit/phy/whiterabbit_gtpe2_channel_wrapper_gt.vhd 93

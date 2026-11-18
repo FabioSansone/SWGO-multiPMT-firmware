@@ -37,6 +37,7 @@ use work.endpoint_pkg.all;
 use work.wr_board_pkg.all;
 use work.streamers_pkg.all;
 use work.axi4_pkg.all; 
+use work.gtp_shared_pkg.all;
 Library UNISIM;
 use UNISIM.vcomponents.all;
 
@@ -86,14 +87,14 @@ entity TOP is
     -----------------------------------------------------------------------
     -----------------------------------------------------------------------
     
-    --SFP TO FPGA--
---    fiber_detect : in STD_LOGIC_VECTOR ( 1 downto 0 );
---    sfp_0_rxn : in STD_LOGIC;
---    sfp_0_rxp : in STD_LOGIC;
---    sfp_0_txn : out STD_LOGIC;
---    sfp_0_txp : out STD_LOGIC;
---    CLK_MGT_clk_n : in STD_LOGIC;
---    CLK_MGT_clk_p : in STD_LOGIC;
+    --SFP TO FPGA-- (AXI Ethernet 1000BASE-X, GTP channel 2, MGTREFCLK1)
+    fiber_detect : in STD_LOGIC_VECTOR ( 1 downto 0 );
+    sfp_0_rxn : in STD_LOGIC;
+    sfp_0_rxp : in STD_LOGIC;
+    sfp_0_txn : out STD_LOGIC;
+    sfp_0_txp : out STD_LOGIC;
+    CLK_MGT_clk_n : in STD_LOGIC;
+    CLK_MGT_clk_p : in STD_LOGIC;
     
     -----------------------------------------------------------------------
     --ADC and POWER, OVC for CHANNELS SECTION
@@ -241,13 +242,30 @@ component TOP_block_wrapper is
     
     
     --sfp to fpga--
---    fiber_detect : in STD_LOGIC_VECTOR ( 1 downto 0 );
---    sfp_0_rxn : in STD_LOGIC;
---    sfp_0_rxp : in STD_LOGIC;
---    sfp_0_txn : out STD_LOGIC;
---    sfp_0_txp : out STD_LOGIC;
---    CLK_MGT_clk_n : in STD_LOGIC;
---    CLK_MGT_clk_p : in STD_LOGIC;
+    fiber_detect : in STD_LOGIC_VECTOR ( 1 downto 0 );
+    sfp_0_rxn : in STD_LOGIC;
+    sfp_0_rxp : in STD_LOGIC;
+    sfp_0_txn : out STD_LOGIC;
+    sfp_0_txp : out STD_LOGIC;
+    -- AXI Ethernet shared logic (SupportLevel = 0), see eth_gtp_support
+    eth_gtref_clk : in STD_LOGIC;
+    eth_gtref_clk_buf : in STD_LOGIC;
+    eth_gt0_pll0outclk : in STD_LOGIC;
+    eth_gt0_pll0outrefclk : in STD_LOGIC;
+    eth_gt0_pll1outclk : in STD_LOGIC;
+    eth_gt0_pll1outrefclk : in STD_LOGIC;
+    eth_gt0_pll0lock : in STD_LOGIC;
+    eth_gt0_pll0refclklost : in STD_LOGIC;
+    eth_gt0_pll0reset : out STD_LOGIC;
+    eth_userclk : in STD_LOGIC;
+    eth_userclk2 : in STD_LOGIC;
+    eth_rxuserclk : in STD_LOGIC;
+    eth_rxuserclk2 : in STD_LOGIC;
+    eth_mmcm_locked : in STD_LOGIC;
+    eth_mmcm_reset : out STD_LOGIC;
+    eth_pma_reset : in STD_LOGIC;
+    eth_txoutclk : out STD_LOGIC;
+    eth_rxoutclk : out STD_LOGIC;
 
     
 
@@ -855,6 +873,23 @@ signal wr_data_count : STD_LOGIC_VECTOR(14 downto 0);
 --Reset--
 signal peripheral_aresetn : STD_LOGIC_VECTOR(0 downto 0);
 
+-- AXI Ethernet 1000BASE-X shared logic / shared GTPE2_COMMON
+signal gtp_pll0_ctrl          : t_gtp_pll0_ctrl;
+signal gtp_common             : t_gtp_common_out;
+signal eth_gtref_clk          : std_logic;
+signal eth_gtref_clk_buf      : std_logic;
+signal eth_gt0_pll0reset      : std_logic;
+signal eth_userclk            : std_logic;
+signal eth_userclk2           : std_logic;
+signal eth_rxuserclk          : std_logic;
+signal eth_rxuserclk2         : std_logic;
+signal eth_mmcm_locked        : std_logic;
+signal eth_mmcm_reset         : std_logic;
+signal eth_pma_reset          : std_logic;
+signal eth_txoutclk           : std_logic;
+signal eth_rxoutclk           : std_logic;
+signal eth_reset              : std_logic;
+
 
 constant PKT_SIZE : positive := 512;
 SIGNAL tlast_cnt : natural range 0 to PKT_SIZE-1 := 0;
@@ -1162,13 +1197,29 @@ TOP_block_i: component TOP_block_wrapper
       FCLK_CLK_1 => FCLK_CLK_1,
       
       --sfp to FPGA--
---      fiber_detect => fiber_detect,
---      sfp_0_rxn => sfp_0_rxn,
---      sfp_0_rxp => sfp_0_rxp,
---      sfp_0_txn => sfp_0_txn,
---      sfp_0_txp => sfp_0_txp,
---      CLK_MGT_clk_n => CLK_MGT_clk_n,
---      CLK_MGT_clk_p => CLK_MGT_clk_p,
+      fiber_detect => fiber_detect,
+      sfp_0_rxn => sfp_0_rxn,
+      sfp_0_rxp => sfp_0_rxp,
+      sfp_0_txn => sfp_0_txn,
+      sfp_0_txp => sfp_0_txp,
+      eth_gtref_clk => eth_gtref_clk,
+      eth_gtref_clk_buf => eth_gtref_clk_buf,
+      eth_gt0_pll0outclk => gtp_common.pll0_outclk,
+      eth_gt0_pll0outrefclk => gtp_common.pll0_outrefclk,
+      eth_gt0_pll1outclk => gtp_common.pll1_outclk,
+      eth_gt0_pll1outrefclk => gtp_common.pll1_outrefclk,
+      eth_gt0_pll0lock => gtp_common.pll0_lock,
+      eth_gt0_pll0refclklost => gtp_common.pll0_refclklost,
+      eth_gt0_pll0reset => eth_gt0_pll0reset,
+      eth_userclk => eth_userclk,
+      eth_userclk2 => eth_userclk2,
+      eth_rxuserclk => eth_rxuserclk,
+      eth_rxuserclk2 => eth_rxuserclk2,
+      eth_mmcm_locked => eth_mmcm_locked,
+      eth_mmcm_reset => eth_mmcm_reset,
+      eth_pma_reset => eth_pma_reset,
+      eth_txoutclk => eth_txoutclk,
+      eth_rxoutclk => eth_rxoutclk,
       
       --Reset--
       peripheral_aresetn => peripheral_aresetn,
@@ -1378,6 +1429,33 @@ IOBUF_inst_sfp_sda_wr : IOBUF
     
     
 	
+--===================================================================================
+-- AXI Ethernet 1000BASE-X shared logic (PLL0 of the WR GTPE2_COMMON, PLLE2 user clocks)
+--===================================================================================
+eth_reset <= not peripheral_aresetn(0);
+
+eth_gtp_support_i: entity work.eth_gtp_support
+  generic map (
+    g_stable_clk_period_ns => 5)        -- CLK_OUT(0) = CLK_MAIN200
+  port map (
+    gtrefclk_p_i      => CLK_MGT_clk_p,
+    gtrefclk_n_i      => CLK_MGT_clk_n,
+    gtrefclk_o        => eth_gtref_clk,
+    gtrefclk_bufg_o   => eth_gtref_clk_buf,
+    indep_clk_i       => CLK_OUT(0),
+    reset_i           => eth_reset,
+    txoutclk_i        => eth_txoutclk,
+    rxoutclk_i        => eth_rxoutclk,
+    mmcm_reset_i      => eth_mmcm_reset,
+    pll0_reset_core_i => eth_gt0_pll0reset,
+    userclk_o         => eth_userclk,
+    userclk2_o        => eth_userclk2,
+    rxuserclk_o       => eth_rxuserclk,
+    rxuserclk2_o      => eth_rxuserclk2,
+    pll_locked_o      => eth_mmcm_locked,
+    pma_reset_o       => eth_pma_reset,
+    gtp_pll0_ctrl_o   => gtp_pll0_ctrl);
+
 wrc_board_swgo_i: entity work.wrc_board_swgo
 
     generic map(
@@ -1425,6 +1503,8 @@ wrc_board_swgo_i: entity work.wrc_board_swgo
     sfp_tx_n_o         => sfp_tx_n_out,
     sfp_rx_p_i         => sfp_rx_p_in,
     sfp_rx_n_i         => sfp_rx_n_in,
+    gtp_pll0_ctrl_i    => gtp_pll0_ctrl,
+    gtp_common_o       => gtp_common,
     sfp_det_i          => sfp_det_in, 
     sfp_sda_i          => sfp_sda_in, 
     sfp_sda_o          => sfp_sda_out, 

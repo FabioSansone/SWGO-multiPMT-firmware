@@ -34,6 +34,7 @@ use work.endpoint_pkg.all;
 use work.wr_board_pkg.all;
 use work.streamers_pkg.all;
 use work.axi4_pkg.all;
+use work.gtp_shared_pkg.all;
 
 -- Uncomment the following library declaration if using
 -- arithmetic functions with Signed or Unsigned values
@@ -113,6 +114,9 @@ entity xwrc_board_swgo is
     sfp_txn_o         : out std_logic;
     sfp_rxp_i         : in  std_logic;
     sfp_rxn_i         : in  std_logic;
+    -- Shared GTPE2_COMMON: PLL0 for the AXI Ethernet 1000BASE-X GTP channel
+    gtp_pll0_ctrl_i   : in  t_gtp_pll0_ctrl := c_gtp_pll0_ctrl_default;
+    gtp_common_o      : out t_gtp_common_out;
     sfp_det_i         : in  std_logic := '1';
     sfp_sda_i         : in  std_logic;
     sfp_sda_o         : out std_logic;
@@ -376,6 +380,8 @@ begin
       sfp_txp_o             => sfp_txp_o,
       sfp_rxn_i             => sfp_rxn_i,
       sfp_rxp_i             => sfp_rxp_i,
+      gtp_pll0_ctrl_i       => gtp_pll0_ctrl_i,
+      gtp_common_o          => gtp_common_o,
       sfp_tx_fault_i        => sfp_tx_fault_i,
       sfp_los_i             => sfp_los_i,
       sfp_tx_disable_o      => sfp_tx_disable_o,

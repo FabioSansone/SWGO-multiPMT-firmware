@@ -180,22 +180,25 @@ set_property -dict {PACKAGE_PIN C1 IOSTANDARD LVCMOS33} [get_ports EEPROM_SCL]
 set_property -dict {PACKAGE_PIN K2 IOSTANDARD LVCMOS25} [get_ports FCLK125]
 set_property CLOCK_DEDICATED_ROUTE FALSE [get_nets FCLK125]
 
-#set_property -dict {PACKAGE_PIN AB22 IOSTANDARD LVCMOS33} [get_ports {fiber_detect[0]}]
+# ---------------------------------------------------------------------------
+# AXI Ethernet 1000BASE-X over fiber (SFP DAQ)
+#   GTP channel 2 (GTPE2_CHANNEL_X0Y2), PLL0 of the shared GTPE2_COMMON
+#   reference clock MGTREFCLK1_112 (U5/V5), 125 MHz
+#   (WR uses channel 0 + MGTREFCLK0 U9/V9 + PLL1)
+# GT pins: no IOSTANDARD. Note: calibration had sfp_0_rxn on AB19 (typo),
+# the correct pin for MGTPRXN2_112 is AB9.
+# ---------------------------------------------------------------------------
+set_property -dict {PACKAGE_PIN AB22 IOSTANDARD LVCMOS33} [get_ports {fiber_detect[0]}]
+set_property -dict {PACKAGE_PIN V18 IOSTANDARD LVCMOS33} [get_ports {fiber_detect[1]}]
 
-#set_property -dict {PACKAGE_PIN V18 IOSTANDARD LVCMOS33} [get_ports {fiber_detect[1]}]
+set_property PACKAGE_PIN AA9 [get_ports sfp_0_rxp]
+set_property PACKAGE_PIN AB9 [get_ports sfp_0_rxn]
+set_property PACKAGE_PIN AA5 [get_ports sfp_0_txp]
+set_property PACKAGE_PIN AB5 [get_ports sfp_0_txn]
 
-#set_property -dict {PACKAGE_PIN AB19 IOSTANDARD LVDS_25 DIFF_TERM 1} [get_ports sfp_0_rxn]
-
-#set_property -dict {PACKAGE_PIN AA9 IOSTANDARD LVDS_25 DIFF_TERM 1} [get_ports sfp_0_rxp]
-
-
-#set_property -dict {PACKAGE_PIN AB5 IOSTANDARD LVDS_25 DIFF_TERM 1} [get_ports sfp_0_txn]
-
-#set_property -dict {PACKAGE_PIN AA5 IOSTANDARD LVDS_25 DIFF_TERM 1} [get_ports sfp_0_txp]
-
-#set_property PACKAGE_PIN V5 [get_ports CLK_MGT_clk_n]
-
-#set_property PACKAGE_PIN U5 [get_ports CLK_MGT_clk_p]
+set_property PACKAGE_PIN U5 [get_ports CLK_MGT_clk_p]
+set_property PACKAGE_PIN V5 [get_ports CLK_MGT_clk_n]
+create_clock -period 8.000 -name eth_gtrefclk [get_ports CLK_MGT_clk_p]
 
 set_property -dict {PACKAGE_PIN Y18 IOSTANDARD LVCMOS33} [get_ports CLK20_VCXO]
 
