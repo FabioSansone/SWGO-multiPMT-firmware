@@ -5329,6 +5329,12 @@
             "xci_path": "ip\\TOP_block_xlslice_0_0\\TOP_block_xlslice_0_0.xci",
             "inst_hier_path": "sfp/xlslice_0",
             "parameters": {
+              "DIN_FROM": {
+                "value": "1"
+              },
+              "DIN_TO": {
+                "value": "1"
+              },
               "DIN_WIDTH": {
                 "value": "2"
               }

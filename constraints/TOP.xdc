@@ -220,6 +220,8 @@ set_property PACKAGE_PIN AA7 [get_ports SFP_RX_P]
 set_property PACKAGE_PIN AB3 [get_ports SFP_TX_N]
 set_property PACKAGE_PIN AA3 [get_ports SFP_TX_P]
 
+set_property -dict {PACKAGE_PIN Y19 IOSTANDARD LVCMOS33} [get_ports SFP_DAQ_TX_DISABLE]
+
 set_property -dict {PACKAGE_PIN AB14 IOSTANDARD LVCMOS33} [get_ports SFP_RATE_SELECT]
 set_property -dict {PACKAGE_PIN U12 IOSTANDARD LVCMOS33} [get_ports SFP_TX_FAULT]
 set_property -dict {PACKAGE_PIN U11 IOSTANDARD LVCMOS33} [get_ports SFP_TX_DISABLE]

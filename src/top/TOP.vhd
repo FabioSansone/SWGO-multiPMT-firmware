@@ -188,7 +188,9 @@ entity TOP is
     
     UART_DBG_RX	:	out STD_LOGIC;
     UART_DBG_TX	:	in STD_LOGIC;
-                       
+    
+    SFP_DAQ_TX_DISABLE : out STD_LOGIC;
+    
     SFP_TX_P            :       out      STD_LOGIC;
     SFP_TX_N            :       out      STD_LOGIC;
     SFP_RX_P            :       in      STD_LOGIC;
@@ -1159,6 +1161,8 @@ begin
 
 --PPS_OUT_WR <= pps_p_out;
 --WR_CLK <= s00_axi_aclk_out;
+
+SFP_DAQ_TX_DISABLE <= '0';
 
 trigger_signal <= trg_in_ext when trg_mux = '0' else EXT_TRG;
 trg_in_ext <= trg_in_ext_int when trg_edge_mux = '0' else (not trg_in_ext_int);
