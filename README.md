@@ -41,12 +41,26 @@ export TCLLIBPATH="$HOME/tcllib-packages"
 
 git submodule update --init --recursive
 
-# Apply the Windows-specific Hog patch if not already applied
-git -C Hog apply --check ../patches/hog/windows-git-status-chunk.patch
-git -C Hog apply ../patches/hog/windows-git-status-chunk.patch
+# Apply the Windows-specific Hog patches if not already applied
+for p in windows-git-status-chunk windows-git-stdin; do
+  git -C Hog apply --check ../patches/hog/$p.patch && git -C Hog apply ../patches/hog/$p.patch
+done
+git config submodule.Hog.ignore dirty   # the patched submodule must not make the repo dirty
 
 ./Hog/Do CREATE MainBoard
 ```
+
+## Windows patches for Hog (`patches/hog/`)
+
+- `windows-git-status-chunk.patch`: runs Hog's `git status` dirty check in chunks of 10 files
+  (one call with hundreds of paths fails with *Argument list too long*).
+- `windows-git-stdin.patch`: gives every git call of Hog its own empty stdin (`<< ""` in `GitRet`).
+  Without it git inherits the stdin of the Git Bash terminal through `tclsh` and Vivado; when another
+  process has a read pending on it, `git.exe` blocks at start-up forever with 0% CPU, and Hog stops
+  (e.g. after *Hog submodule ... not clean* during CREATE, or in pre-synthesis).
+
+They are applied to the Hog checkout, not committed in the submodule: re-apply them after
+`git submodule update`.
 
 Open the generated project in Vivado:
 

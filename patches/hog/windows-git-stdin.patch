@@ -1,0 +1,20 @@
+diff --git a/Tcl/hog.tcl b/Tcl/hog.tcl
+index c6e3a8bd..4e8fb2de 100755
+--- a/Tcl/hog.tcl
++++ b/Tcl/hog.tcl
+@@ -4457,11 +4457,13 @@ proc GHDL {command logfile} {
+ #
+ #  @returns a list of 2 elements: the return value (0 if no error occurred) and the output of the git command
+ proc GitRet {command {files ""}} {
++  # Windows: give git its own empty stdin. Inherited, it is the stdin of Vivado, where the console
++  # thread keeps a read pending: git.exe probes it at start-up and blocks forever (0 CPU).
+   global env
+   if {$files eq ""} {
+-    set ret [catch {exec -ignorestderr git {*}$command} result]
++    set ret [catch {exec -ignorestderr git {*}$command << ""} result]
+   } else {
+-    set ret [catch {exec -ignorestderr git {*}$command -- {*}$files} result]
++    set ret [catch {exec -ignorestderr git {*}$command -- {*}$files << ""} result]
+   }
+   return [list $ret $result]
+ }
