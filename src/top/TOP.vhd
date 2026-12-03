@@ -338,6 +338,7 @@ component TOP_block_wrapper is
     Rate_enable: out std_logic_vector(8 downto 0);
     
     multi_trg  : out std_logic_vector(7 downto 0);
+    coinc_window : out std_logic_vector(6 downto 0);
     flush_tlast: out std_logic;
     check_flush : in std_logic;
     
@@ -962,6 +963,7 @@ signal ext_reset_in_0 : std_logic;
 signal FLAG_EV : std_logic_vector(9 downto 0);
 signal trigger : std_logic_vector(6 downto 0);
 signal multi_trg : std_logic_vector(7 downto 0);
+signal coinc_window : std_logic_vector(6 downto 0);
 signal TRG_OUT_GEN : std_logic;
 signal GEN_IN_TRG_EXT : std_logic;
 signal num_ch_triggered: std_logic_vector(3 downto 0);
@@ -1268,6 +1270,7 @@ TOP_block_i: component TOP_block_wrapper
       Acq_enable => acq_enable,
       Rate_enable => rate_enable,
       multi_trg => multi_trg,
+      coinc_window => coinc_window,
       flush_tlast => flush_tlast,
       check_flush => check_flush,
       
@@ -1770,6 +1773,7 @@ inst_axis_to_wbs: entity work.axis_wbstreamers_bridge
 	
 	   clk => CLK_OUT(0),
 	   multiplicity => multi_trg,
+	   window_sel => coinc_window,
 	   rst => reset_trg_out,
 	   trigger_time_ch => trigger,
 	   trg_out => TRG_OUT_GEN,

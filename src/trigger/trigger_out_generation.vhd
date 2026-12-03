@@ -36,7 +36,7 @@ entity trigger_out_generation is
     generic(
     
         numero_canali : integer := 8;
-        window_cycles : integer := 6
+        window_cycles : integer := 6    -- finestra di default, usata quando window_sel = 0
     );
     
   port (
@@ -45,6 +45,8 @@ entity trigger_out_generation is
     rst : in std_logic;
     trigger_time_ch : in std_logic_vector(numero_canali-2 downto 0);
     multiplicity : in std_logic_vector(numero_canali-1 downto 0);   
+    -- Finestra di coincidenza in cicli da 5 ns (RC reg15 bit 15..9); 0 = window_cycles.
+    window_sel : in std_logic_vector(6 downto 0) := (others => '0');
     trg_out : out std_logic;
     num_ch_triggered: out std_logic_vector(3 downto 0)
  
@@ -108,11 +110,25 @@ architecture Behavioral of trigger_out_generation is
 --signal threshold_int : integer;
 
 signal trigger_mask : std_logic_vector(numero_canali-2 downto 0) := (others => '0');
-signal window_cnt   : integer range 0 to window_cycles := 0;
+signal window_cnt   : integer range 0 to 127 := 0;
+signal window_len   : integer range 1 to 127 := window_cycles;  -- finestra richiesta
+signal window_len_r : integer range 1 to 127 := window_cycles;  -- finestra della coincidenza in corso
 signal window_active : std_logic := '0';
 
 begin
 
+
+-- Finestra richiesta dal registro, registrata (0 = default del generic)
+window_reg: process(clk)
+begin
+	if rising_edge(clk) then
+		if unsigned(window_sel) = 0 then
+			window_len <= window_cycles;
+		else
+			window_len <= to_integer(unsigned(window_sel));
+		end if;
+	end if;
+end process window_reg;
 
 
 main: process(clk, rst)
@@ -142,13 +158,14 @@ main: process(clk, rst)
 					trigger_mask <= trigger_time_ch;
 					window_active <= '1';
 					window_cnt <= 1;
+					window_len_r <= window_len;   -- la finestra non cambia a coincidenza aperta
 				end if;
 			
 			else
 				trigger_eval := trigger_mask or trigger_time_ch;
 				trigger_mask <= trigger_eval;
 				
-				if (window_cnt = window_cycles) then
+				if (window_cnt >= window_len_r) then
 					window_active <= '0';
 					window_cnt <= 0;
 					trigger_mask <= (others => '0');

@@ -1,7 +1,7 @@
 {
   "design": {
     "design_info": {
-      "boundary_crc": "0x10609028551C64E",
+      "boundary_crc": "0xD0AC58FE92528FEF",
       "device": "xc7z015clg485-2",
       "name": "TOP_block",
       "rev_ctrl_bd_flag": "RevCtrlBdOff",
@@ -1090,6 +1090,11 @@
       "multi_trg": {
         "direction": "O",
         "left": "7",
+        "right": "0"
+      },
+      "coinc_window": {
+        "direction": "O",
+        "left": "6",
         "right": "0"
       },
       "trg_choice": {
@@ -4359,6 +4364,11 @@
             "left": "7",
             "right": "0"
           },
+          "coinc_window": {
+            "direction": "O",
+            "left": "6",
+            "right": "0"
+          },
           "flush_tlast": {
             "direction": "O"
           },
@@ -5118,6 +5128,12 @@
         "ports": [
           "RunControl_AXI_0/boot_enable",
           "boot_enable"
+        ]
+      },
+      "RunControl_AXI_0_coinc_window": {
+        "ports": [
+          "RunControl_AXI_0/coinc_window",
+          "coinc_window"
         ]
       },
       "RunControl_AXI_0_flush_tlast": {

@@ -116,6 +116,7 @@ generic (
 		Acq_enable          :       out     std_logic_vector(8 downto 0); --Nuovo
 		Rate_enable			:		out 	std_logic_vector(8 downto 0);
 		multi_trg           :       out     std_logic_vector(7 downto 0); --Nuovo
+		coinc_window        :       out     std_logic_vector(6 downto 0); -- finestra di coincidenza (cicli da 5 ns, 0 = default)
 		flush_tlast         :       out     std_logic;                    --Nuovo
 		check_flush         :       in      std_logic;
 		-- User ports ends
@@ -766,6 +767,7 @@ begin
     slv_reg30(15 downto 0) <=FREQ_PPS_TRG;
     
     multi_trg <= slv_reg31(7 downto 0); --Cambio
+    coinc_window <= slv_reg15(15 downto 9);
     slv_reg32(15 downto 0) <=FREQ_EVENTI_0_gate;
     slv_reg33(15 downto 0) <=FREQ_EVENTI_1_gate;
     slv_reg34(15 downto 0) <=FREQ_EVENTI_2_gate;
