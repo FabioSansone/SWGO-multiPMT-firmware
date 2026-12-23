@@ -180,9 +180,9 @@ set_property -dict {PACKAGE_PIN C1 IOSTANDARD LVCMOS33} [get_ports EEPROM_SCL]
 set_property -dict {PACKAGE_PIN K2 IOSTANDARD LVCMOS25} [get_ports FCLK125]
 set_property CLOCK_DEDICATED_ROUTE FALSE [get_nets FCLK125]
 
-#set_property -dict {PACKAGE_PIN AB22 IOSTANDARD LVCMOS33} [get_ports {fiber_detect[0]}]
-
-#set_property -dict {PACKAGE_PIN V18 IOSTANDARD LVCMOS33} [get_ports {fiber_detect[1]}]
+# RX_LOS of the SFP cages: [0] = cage 1 (Ethernet PHY), [1] = cage 2
+set_property -dict {PACKAGE_PIN AB22 IOSTANDARD LVCMOS33} [get_ports {fiber_detect[0]}]
+set_property -dict {PACKAGE_PIN V18 IOSTANDARD LVCMOS33} [get_ports {fiber_detect[1]}]
 
 #set_property -dict {PACKAGE_PIN AB19 IOSTANDARD LVDS_25 DIFF_TERM 1} [get_ports sfp_0_rxn]
 
@@ -216,6 +216,10 @@ set_property PACKAGE_PIN AB7 [get_ports SFP_RX_N]
 set_property PACKAGE_PIN AA7 [get_ports SFP_RX_P]
 set_property PACKAGE_PIN AB3 [get_ports SFP_TX_N]
 set_property PACKAGE_PIN AA3 [get_ports SFP_TX_P]
+
+# TX_DISABLE of the SFP cages: cage 1 (Ethernet PHY) and cage 2
+set_property -dict {PACKAGE_PIN AB18 IOSTANDARD LVCMOS33} [get_ports SFP_PHY_TX_DISABLE]
+set_property -dict {PACKAGE_PIN Y19 IOSTANDARD LVCMOS33} [get_ports SFP_DAQ_TX_DISABLE]
 
 set_property -dict {PACKAGE_PIN AB14 IOSTANDARD LVCMOS33} [get_ports SFP_RATE_SELECT]
 set_property -dict {PACKAGE_PIN U12 IOSTANDARD LVCMOS33} [get_ports SFP_TX_FAULT]

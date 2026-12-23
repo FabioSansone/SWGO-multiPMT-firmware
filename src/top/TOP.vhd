@@ -87,7 +87,7 @@ entity TOP is
     -----------------------------------------------------------------------
     
     --SFP TO FPGA--
---    fiber_detect : in STD_LOGIC_VECTOR ( 1 downto 0 );
+    fiber_detect : in STD_LOGIC_VECTOR ( 1 downto 0 ); -- RX_LOS: (0) cage 1, (1) cage 2
 --    sfp_0_rxn : in STD_LOGIC;
 --    sfp_0_rxp : in STD_LOGIC;
 --    sfp_0_txn : out STD_LOGIC;
@@ -187,7 +187,10 @@ entity TOP is
     
     UART_DBG_RX	:	out STD_LOGIC;
     UART_DBG_TX	:	in STD_LOGIC;
-                       
+    
+    SFP_PHY_TX_DISABLE : out STD_LOGIC; -- cage 1 (Ethernet PHY)
+    SFP_DAQ_TX_DISABLE : out STD_LOGIC; -- cage 2
+    
     SFP_TX_P            :       out      STD_LOGIC;
     SFP_TX_N            :       out      STD_LOGIC;
     SFP_RX_P            :       in      STD_LOGIC;
@@ -1126,6 +1129,10 @@ begin
 
 --PPS_OUT_WR <= pps_p_out;
 --WR_CLK <= s00_axi_aclk_out;
+
+-- Transmitters of SFP cages 1 and 2 always on (the modules pull TX_DISABLE up)
+SFP_PHY_TX_DISABLE <= '0';
+SFP_DAQ_TX_DISABLE <= '0';
 
 trigger_signal <= trg_in_ext when trg_mux = '0' else EXT_TRG;
 trg_in_ext <= trg_in_ext_int when trg_edge_mux = '0' else (not trg_in_ext_int);
