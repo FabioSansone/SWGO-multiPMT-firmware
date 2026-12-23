@@ -241,7 +241,7 @@ END COMPONENT;
 	-- Every writable bit resets to 0. Change single bits with a read-modify-write.
 	--
 	--  Bit    Acc  Signal        Meaning
-	--  0      RW   EN_GATE(0)    No effect today: goes to EN_Ext_TRG of Trigger_EXT, which does not use it.
+	--  0      RW   EN_GATE(0)    Free: no longer used (goes to EN_Ext_TRG of Trigger_EXT, which ignores it).
 	--  1      RW   EN_GATE(1)    Trigger gate. 0: gate always open, every channel event is accepted (self trigger).
 	--                            1: only events inside the trigger window (reg16 Window, reg18 Delay).
 	--  2      RW   EN_GATE(2)    Pulser gate. 0: pulser always passes. 1: only inside the external trigger window.
@@ -253,7 +253,8 @@ END COMPONENT;
 	--  6      RO   check_flush   1: flush completed. Goes back to 0 after bit 5 is cleared.
 	--  7      RW   trg_mux       External trigger input. 0: differential (EXT_TRG_P/N). 1: single-ended (EXT_TRG).
 	--                            1 also keeps the auto-trigger generator in reset: with bit 4 = 1 it must be 0.
-	--  8      RW   trg_edge_mux  1: inverts the differential input. No effect on the single-ended one.
+	--  8      RW   trg_edge_mux  1: inverts the external trigger, after the selection of bit 7 (both inputs).
+	--                            Differential: P and N swapped. Single-ended: active-low pulses.
 	--  15..9  RW   coinc_window  Coincidence window of the auto-trigger in 5 ns cycles, 1..127 (5..635 ns).
 	--                            0: default of trigger_out_generation (6 cycles, 30 ns).
 	--  16     RO   sfp_los(0)    RX_LOS of SFP cage 1 (Ethernet PHY). 1: no optical signal.

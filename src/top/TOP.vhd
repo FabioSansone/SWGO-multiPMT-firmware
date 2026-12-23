@@ -1135,8 +1135,10 @@ begin
 SFP_PHY_TX_DISABLE <= '0';
 SFP_DAQ_TX_DISABLE <= '0';
 
-trigger_signal <= trg_in_ext when trg_mux = '0' else EXT_TRG;
-trg_in_ext <= trg_in_ext_int when trg_edge_mux = '0' else (not trg_in_ext_int);
+-- External trigger: input selection (reg15 bit 7), then inversion (reg15 bit 8) for both inputs.
+-- Differential: the inversion recovers P and N swapped. Single-ended: active-low pulses.
+trg_in_ext <= trg_in_ext_int when trg_mux = '0' else EXT_TRG;
+trigger_signal <= trg_in_ext when trg_edge_mux = '0' else (not trg_in_ext);
 
 TOP_block_i: component TOP_block_wrapper
      port map (
