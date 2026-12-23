@@ -119,6 +119,7 @@ generic (
 		coinc_window        :       out     std_logic_vector(6 downto 0); -- finestra di coincidenza (cicli da 5 ns, 0 = default)
 		flush_tlast         :       out     std_logic;                    --Nuovo
 		check_flush         :       in      std_logic;
+		sfp_los             :       in      std_logic_vector(1 downto 0); -- RX_LOS: (0) cage 1, (1) cage 2
 		-- User ports ends
 		
 		
@@ -236,7 +237,35 @@ END COMPONENT;
 	signal slv_reg12	:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
 	signal slv_reg13	:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
 	signal slv_reg14	:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+	-- REGISTER 15 (offset 0x3C): enables, system management and control.
+	-- Every writable bit resets to 0. Change single bits with a read-modify-write.
+	--
+	--  Bit    Acc  Signal        Meaning
+	--  0      RW   EN_GATE(0)    No effect today: goes to EN_Ext_TRG of Trigger_EXT, which does not use it.
+	--  1      RW   EN_GATE(1)    Trigger gate. 0: gate always open, every channel event is accepted (self trigger).
+	--                            1: only events inside the trigger window (reg16 Window, reg18 Delay).
+	--  2      RW   EN_GATE(2)    Pulser gate. 0: pulser always passes. 1: only inside the external trigger window.
+	--  3      RW   EN_GATE(3)    Acquisition reset. 1: keeps the 32-bit event FIFO and the AXI-Stream in reset.
+	--                            It is a level, not a pulse: write 1 and then 0.
+	--  4      RW   trg_choice    Trigger used by the gate of bit 1. 0: external. 1: auto-trigger (reg31 multiplicity).
+	--  5      RW   flush_tlast   1: fills the FIFO up to the end of the current packet (TLAST).
+	--                            Keep it at 1 until bit 6 reads 1, then write 0.
+	--  6      RO   check_flush   1: flush completed. Goes back to 0 after bit 5 is cleared.
+	--  7      RW   trg_mux       External trigger input. 0: differential (EXT_TRG_P/N). 1: single-ended (EXT_TRG).
+	--                            1 also keeps the auto-trigger generator in reset: with bit 4 = 1 it must be 0.
+	--  8      RW   trg_edge_mux  1: inverts the differential input. No effect on the single-ended one.
+	--  15..9  RW   coinc_window  Coincidence window of the auto-trigger in 5 ns cycles, 1..127 (5..635 ns).
+	--                            0: default of trigger_out_generation (6 cycles, 30 ns).
+	--  16     RO   sfp_los(0)    RX_LOS of SFP cage 1 (Ethernet PHY). 1: no optical signal.
+	--  17     RO   sfp_los(1)    RX_LOS of SFP cage 2. 1: no optical signal.
+	--  31..18 --   free          Read as 0, writes ignored.
 	signal slv_reg15	:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+	-- RX_LOS is asynchronous to S_AXI_ACLK: two flip-flops
+	signal sfp_los_meta	:std_logic_vector(1 downto 0) := (others => '1');
+	signal sfp_los_sync	:std_logic_vector(1 downto 0) := (others => '1');
+	attribute ASYNC_REG : string;
+	attribute ASYNC_REG of sfp_los_meta : signal is "TRUE";
+	attribute ASYNC_REG of sfp_los_sync : signal is "TRUE";
 	signal slv_reg16	:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
 	signal slv_reg17	:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
 	signal slv_reg18	:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
@@ -395,8 +424,8 @@ begin
 	      
 	      --slv_reg14 <= (others => '0');
 	      slv_reg15(5 downto 0) <= (others => '0');
-	      --BIT 6 E' DI LETTURA 
-	      slv_reg15(C_S_AXI_DATA_WIDTH-1 downto 7) <= (others => '0');
+	      --BIT 6 E BIT 17..16 SONO DI LETTURA 
+	      slv_reg15(15 downto 7) <= (others => '0');
 	      slv_reg16 <= (others => '0');
 	      slv_reg17 <= (others => '0');
 	      slv_reg18 <= (others => '0');
@@ -746,6 +775,17 @@ begin
     trg_mux <= slv_reg15(7);
     trg_edge_mux <= slv_reg15(8);
     slv_reg15(6) <= check_flush;
+    slv_reg15(17 downto 16) <= sfp_los_sync;
+    slv_reg15(C_S_AXI_DATA_WIDTH-1 downto 18) <= (others => '0');
+    
+    sfp_los_sync_proc : process (S_AXI_ACLK)
+    begin
+      if rising_edge(S_AXI_ACLK) then
+        sfp_los_meta <= sfp_los;
+        sfp_los_sync <= sfp_los_meta;
+      end if;
+    end process;
+    
     Window <= slv_reg16;
     boot_enable <= slv_reg17(6 downto 0);
     Delay <= slv_reg18;

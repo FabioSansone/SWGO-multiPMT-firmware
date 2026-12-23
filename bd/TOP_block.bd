@@ -1,7 +1,7 @@
 {
   "design": {
     "design_info": {
-      "boundary_crc": "0xD0AC58FE92528FEF",
+      "boundary_crc": "0x18DFA20DC2F13B61",
       "device": "xc7z015clg485-2",
       "name": "TOP_block",
       "rev_ctrl_bd_flag": "RevCtrlBdOff",
@@ -1105,6 +1105,11 @@
       },
       "check_flush": {
         "direction": "I"
+      },
+      "sfp_los": {
+        "direction": "I",
+        "left": "1",
+        "right": "0"
       },
       "FREQ_TRG": {
         "direction": "I",
@@ -4375,6 +4380,11 @@
           "check_flush": {
             "direction": "I"
           },
+          "sfp_los": {
+            "direction": "I",
+            "left": "1",
+            "right": "0"
+          },
           "S_AXI_ACLK": {
             "type": "clk",
             "direction": "I",
@@ -5324,6 +5334,12 @@
           "FIFO_AXI_RSTN",
           "axis_data_fifo_0/s_axis_aresetn",
           "axi_dma_0/axi_resetn"
+        ]
+      },
+      "sfp_los_0_1": {
+        "ports": [
+          "sfp_los",
+          "RunControl_AXI_0/sfp_los"
         ]
       },
       "xlconcat_0_dout": {

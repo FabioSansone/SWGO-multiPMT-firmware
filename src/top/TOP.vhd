@@ -344,6 +344,7 @@ component TOP_block_wrapper is
     coinc_window : out std_logic_vector(6 downto 0);
     flush_tlast: out std_logic;
     check_flush : in std_logic;
+    sfp_los : in std_logic_vector(1 downto 0);
     
     trg_mux		: out std_logic;
     trg_edge_mux: out std_logic;
@@ -1280,6 +1281,7 @@ TOP_block_i: component TOP_block_wrapper
       coinc_window => coinc_window,
       flush_tlast => flush_tlast,
       check_flush => check_flush,
+      sfp_los => fiber_detect,
       
       --s_axis_aresetn_0 => s_axis_aresetn_0,
       ext_reset_in_0 => ext_reset_in_0,
