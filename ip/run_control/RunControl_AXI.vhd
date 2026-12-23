@@ -443,7 +443,7 @@ begin
 --	              slv_reg14 <= S_AXI_WDATA;
 	          when b"001111" =>
 	              slv_reg15(5 downto 0) <= S_AXI_WDATA(5 downto 0);
-	              slv_reg15(8 downto 7) <= S_AXI_WDATA(8 downto 7);
+	              slv_reg15(15 downto 7) <= S_AXI_WDATA(15 downto 7);
 	          when b"010000" =>
 	              slv_reg16 <= S_AXI_WDATA;  
 	          when b"010001" =>
