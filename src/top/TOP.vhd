@@ -210,7 +210,7 @@ end TOP;
 architecture Behavioral of TOP is
 
 
-component TOP_block_wrapper is
+component TOP_block is
   port (
     DDR_cas_n : inout STD_LOGIC;
     DDR_cke : inout STD_LOGIC;
@@ -269,86 +269,29 @@ component TOP_block_wrapper is
     UART1_TX : out STD_LOGIC;
     UART1_RX : in STD_LOGIC;
     
-    --RunControl--
-    PWR_EN_0 : out STD_LOGIC_VECTOR ( 6 downto 0 );
-    Rc_CLK_est_int : out STD_LOGIC;
-    RunC_CLK_OK : in STD_LOGIC;
-    Runc_CLK_Lost : in STD_LOGIC;
-    Runc_CLK_Found : in STD_LOGIC;
-    Runc_CLK_ResFlg : out STD_LOGIC;
-    Letto_CLK_res_flag : in STD_LOGIC;
-    Clock_register : in STD_LOGIC_VECTOR ( 14 downto 0 );
-    Clock_register_out : out STD_LOGIC_VECTOR ( 3 downto 0 );
-    FIFO_DATA_COUNT_0 : in STD_LOGIC_VECTOR ( 14 downto 0 );
-    RC_Tag_OK : in STD_LOGIC_VECTOR ( 2 downto 0 );
-    Res_TagFlg : out STD_LOGIC;
-    Runc_Val_Tag0 : out STD_LOGIC_VECTOR ( 15 downto 0 );
-    UnixTime_ARM : out STD_LOGIC_VECTOR ( 31 downto 0 );
-    FLAG_WR_Unix_Time : out STD_LOGIC;
-    PPS_contati : in STD_LOGIC_VECTOR ( 31 downto 0 );
-    RC_Puls_1ms : out STD_LOGIC_VECTOR ( 13 downto 0 );
-    CS_ENABLE : out STD_LOGIC_VECTOR ( 6 downto 0 );
-    FREQ_EVENTI_0 : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_EVENTI_1 : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_EVENTI_2 : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_EVENTI_3 : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_EVENTI_4 : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_EVENTI_5 : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_EVENTI_6 : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_EVENTI_7 : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_EVENTI_8 : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_EVENTI_9 : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_EVENTI_10 : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_EVENTI_11 : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_EVENTI_12 : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_EVENTI_13 : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_EVENTI_14 : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_EVENTI_15 : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_EVENTI_16 : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_EVENTI_17 : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_EVENTI_18 : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_EVENTI_0_gate : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_EVENTI_1_gate : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_EVENTI_2_gate : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_EVENTI_3_gate : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_EVENTI_4_gate : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_EVENTI_5_gate : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_EVENTI_6_gate : in STD_LOGIC_VECTOR ( 15 downto 0 );
-    FREQ_TRG           : in STD_LOGIC_VECTOR (15 downto 0);
-    FREQ_PPS_TRG           : in STD_LOGIC_VECTOR (15 downto 0);
-    Dead_Time : in STD_LOGIC_VECTOR ( 31 downto 0 );
-    Fifo_HF : in STD_LOGIC;
-    COUNTER200M : in STD_LOGIC_VECTOR ( 27 downto 0 );
-    locked : in STD_LOGIC;
-    PSDONE : in STD_LOGIC;
-    CLK_failed : in STD_LOGIC;
-    OVC_CH : in STD_LOGIC_VECTOR ( 6 downto 0 );
-    CALIBRAZIONE : out STD_LOGIC;
-    CLK_SEL_out : out STD_LOGIC;
-    ENERGY_MAX : out STD_LOGIC_VECTOR ( 10 downto 0 );
-    RITARDO : out STD_LOGIC_VECTOR ( 7 downto 0 );
-    RC_EvSecEn : out STD_LOGIC;
-    
     CLK_MAIN200 : in STD_LOGIC;
-    
-    EN_GATE : out STD_LOGIC_VECTOR(3 downto 0);
-    trg_choice : out std_logic;
-    Window  : out std_logic_vector(31 downto 0);
-    Delay : out std_logic_vector(31 downto 0);
-    boot_enable : out STD_LOGIC_VECTOR(6 downto 0);
-    
-    Acq_enable : out std_logic_vector(8 downto 0);
-    Rate_enable: out std_logic_vector(8 downto 0);
-    
-    multi_trg  : out std_logic_vector(7 downto 0);
-    coinc_window : out std_logic_vector(6 downto 0);
-    flush_tlast: out std_logic;
-    check_flush : in std_logic;
-    sfp_los : in std_logic_vector(1 downto 0);
-    
-    trg_mux		: out std_logic;
-    trg_edge_mux: out std_logic;
-    
+
+    --AXI4-Lite to RunControl (0x43D00000)--
+    M00_AXI_RC_awaddr : out STD_LOGIC_VECTOR ( 31 downto 0 );
+    M00_AXI_RC_awprot : out STD_LOGIC_VECTOR ( 2 downto 0 );
+    M00_AXI_RC_awvalid : out STD_LOGIC_VECTOR ( 0 to 0 );
+    M00_AXI_RC_awready : in STD_LOGIC_VECTOR ( 0 to 0 );
+    M00_AXI_RC_wdata : out STD_LOGIC_VECTOR ( 31 downto 0 );
+    M00_AXI_RC_wstrb : out STD_LOGIC_VECTOR ( 3 downto 0 );
+    M00_AXI_RC_wvalid : out STD_LOGIC_VECTOR ( 0 to 0 );
+    M00_AXI_RC_wready : in STD_LOGIC_VECTOR ( 0 to 0 );
+    M00_AXI_RC_bresp : in STD_LOGIC_VECTOR ( 1 downto 0 );
+    M00_AXI_RC_bvalid : in STD_LOGIC_VECTOR ( 0 to 0 );
+    M00_AXI_RC_bready : out STD_LOGIC_VECTOR ( 0 to 0 );
+    M00_AXI_RC_araddr : out STD_LOGIC_VECTOR ( 31 downto 0 );
+    M00_AXI_RC_arprot : out STD_LOGIC_VECTOR ( 2 downto 0 );
+    M00_AXI_RC_arvalid : out STD_LOGIC_VECTOR ( 0 to 0 );
+    M00_AXI_RC_arready : in STD_LOGIC_VECTOR ( 0 to 0 );
+    M00_AXI_RC_rdata : in STD_LOGIC_VECTOR ( 31 downto 0 );
+    M00_AXI_RC_rresp : in STD_LOGIC_VECTOR ( 1 downto 0 );
+    M00_AXI_RC_rvalid : in STD_LOGIC_VECTOR ( 0 to 0 );
+    M00_AXI_RC_rready : out STD_LOGIC_VECTOR ( 0 to 0 );
+
     UART_WR_RX : in STD_LOGIC;
     UART_WR_TX : out STD_LOGIC;
     
@@ -393,7 +336,7 @@ component TOP_block_wrapper is
 
 
   );
-  end component TOP_block_wrapper;
+  end component TOP_block;
   
   
 component wrc_board_swgo is
@@ -860,6 +803,28 @@ signal wr_data_count : STD_LOGIC_VECTOR(14 downto 0);
 --Reset--
 signal peripheral_aresetn : STD_LOGIC_VECTOR(0 downto 0);
 
+-- AXI4-Lite between the block design and RunControl_AXI
+signal rc_axi_awaddr : std_logic_vector(31 downto 0);
+signal rc_axi_awprot : std_logic_vector(2 downto 0);
+signal rc_axi_awvalid : std_logic;
+signal rc_axi_awready : std_logic;
+signal rc_axi_wdata : std_logic_vector(31 downto 0);
+signal rc_axi_wstrb : std_logic_vector(3 downto 0);
+signal rc_axi_wvalid : std_logic;
+signal rc_axi_wready : std_logic;
+signal rc_axi_bresp : std_logic_vector(1 downto 0);
+signal rc_axi_bvalid : std_logic;
+signal rc_axi_bready : std_logic;
+signal rc_axi_araddr : std_logic_vector(31 downto 0);
+signal rc_axi_arprot : std_logic_vector(2 downto 0);
+signal rc_axi_arvalid : std_logic;
+signal rc_axi_arready : std_logic;
+signal rc_axi_rdata : std_logic_vector(31 downto 0);
+signal rc_axi_rresp : std_logic_vector(1 downto 0);
+signal rc_axi_rvalid : std_logic;
+signal rc_axi_rready : std_logic;
+
+
 
 constant PKT_SIZE : positive := 512;
 SIGNAL tlast_cnt : natural range 0 to PKT_SIZE-1 := 0;
@@ -1140,7 +1105,7 @@ SFP_DAQ_TX_DISABLE <= '0';
 trg_in_ext <= trg_in_ext_int when trg_mux = '0' else EXT_TRG;
 trigger_signal <= trg_in_ext when trg_edge_mux = '0' else (not trg_in_ext);
 
-TOP_block_i: component TOP_block_wrapper
+TOP_block_i: component TOP_block
      port map (
      
      
@@ -1185,106 +1150,32 @@ TOP_block_i: component TOP_block_wrapper
       --Reset--
       peripheral_aresetn => peripheral_aresetn,
       
-      --RC--
-      Rc_CLK_est_int => Rc_CLK_est_int,
-      RunC_CLK_OK => RunC_CLK_OK,
-      Runc_CLK_Found => Runc_CLK_Found,
-      Runc_CLK_Lost => Runc_CLK_Lost,
-      Runc_CLK_ResFlg => Runc_CLK_ResFlg,
-      Letto_CLK_res_flag => Letto_CLK_res_flag_0,
-      Clock_register => CLK_Register_RC,
-      Clock_register_out => Clock_register_out_int,    
-      FIFO_DATA_COUNT_0(14 downto 0) => wr_data_count,
-      RC_Tag_OK(2 downto 0) => RC_Tag_OK(2 downto 0),
-      Res_TagFlg => Res_TagFlg,
-      Runc_Val_Tag0(15 downto 0) => Runc_Val_Tag0(15 downto 0),
-      UnixTime_ARM(31 downto 0) => UnixTime_ARM(31 downto 0),
-      FLAG_WR_Unix_Time => FLAG_WR_Unix_Time,
-      PPS_contati(31 downto 0) => PPS_contati(31 downto 0),
-      RC_Puls_1ms(13 downto 0) => RC_Puls_1ms(13 downto 0),
-      CS_ENABLE(6 downto 0) => CHIP_SELECT_ENABLE,
-      FREQ_EVENTI_0(15 downto 0) => FREQ_METER(0),
-      FREQ_EVENTI_1(15 downto 0) => FREQ_METER(1),
-      FREQ_EVENTI_2(15 downto 0) => FREQ_METER(2),
-      FREQ_EVENTI_3(15 downto 0) => FREQ_METER(3),
-      FREQ_EVENTI_4(15 downto 0) => FREQ_METER(4),
-      FREQ_EVENTI_5(15 downto 0) => FREQ_METER(5),
-      FREQ_EVENTI_6(15 downto 0) => FREQ_METER(6),
-      FREQ_EVENTI_7(15 downto 0) => FREQ_METER(7),
-      FREQ_EVENTI_8(15 downto 0) => FREQ_METER(8),
-      FREQ_EVENTI_9(15 downto 0) => FREQ_METER(9),
-      FREQ_EVENTI_10(15 downto 0) => FREQ_METER(10),
-      FREQ_EVENTI_11(15 downto 0) => FREQ_METER(11),
-      FREQ_EVENTI_12(15 downto 0) => FREQ_METER(12),
-      FREQ_EVENTI_13(15 downto 0) => FREQ_METER(13),
-      FREQ_EVENTI_14(15 downto 0) => FREQ_METER(14),
-      FREQ_EVENTI_15(15 downto 0) => FREQ_METER(15),
-      FREQ_EVENTI_16(15 downto 0) => FREQ_METER(16),
-      FREQ_EVENTI_17(15 downto 0) => FREQ_METER(17),
-      FREQ_EVENTI_18(15 downto 0) => FREQ_METER(18),
-      FREQ_EVENTI_0_gate(15 downto 0) => FREQ_METER_GATE(0),
-      FREQ_EVENTI_1_gate(15 downto 0) => FREQ_METER_GATE(1),
-      FREQ_EVENTI_2_gate(15 downto 0) => FREQ_METER_GATE(2),
-      FREQ_EVENTI_3_gate(15 downto 0) => FREQ_METER_GATE(3),
-      FREQ_EVENTI_4_gate(15 downto 0) => FREQ_METER_GATE(4),
-      FREQ_EVENTI_5_gate(15 downto 0) => FREQ_METER_GATE(5),
-      FREQ_EVENTI_6_gate(15 downto 0) => FREQ_METER_GATE(6),
-      FREQ_TRG(15 downto 0) => FREQ_ABS_TRG,
-      FREQ_PPS_TRG(15 downto 0) => FREQ_METER_TRG,
-      Dead_Time(31 downto 0) => Dead_Time(31 downto 0),
-      Fifo_HF => Fifo_HFull_int,
-      COUNTER200M(27 downto 0) => COUNTER200M(27 downto 0),
-      locked => '0',
-      PSDONE => PSDONE,
-      CLK_failed => clk_failed,
-      OVC_CH(6 downto 0) => OVC_CH(6 downto 0), --Dubbio
-      CALIBRAZIONE => calibrazione,
-      CLK_SEL_out => CLK_SEL_out,
-      ENERGY_MAX(10 downto 0) => massimo,
-      RITARDO(7 downto 0) => set_ritardo,
-      RC_EvSecEn => RC_EvSecEn,
-
-
-
---     IIC_0_scl_io => I2C_SCL,
---     IIC_0_sda_io => I2C_SDA,
-
-
-  
-
-
-
-
-
-	  trg_mux => trg_mux,
-	  trg_edge_mux => trg_edge_mux,
-
-
-
       UART1_TX => TX_OUT ,
       UART1_RX => RX_IN_ps,
-      PWR_EN_0(6 downto 0) => PWR_EN_0(6 downto 0),
 
-      
       CLK_MAIN200 => CLK_OUT(0),
-      
-      
-      --Gate trigger and pulser
-      EN_GATE => en_gate,
-      trg_choice => trg_choice,
-      Window => window,
-      Delay => delay,
-      
-      
-      boot_enable => BOOT,
-      Acq_enable => acq_enable,
-      Rate_enable => rate_enable,
-      multi_trg => multi_trg,
-      coinc_window => coinc_window,
-      flush_tlast => flush_tlast,
-      check_flush => check_flush,
-      sfp_los => fiber_detect,
-      
+
+      --AXI4-Lite to RunControl--
+      M00_AXI_RC_awaddr => rc_axi_awaddr,
+      M00_AXI_RC_awprot => rc_axi_awprot,
+      M00_AXI_RC_awvalid(0) => rc_axi_awvalid,
+      M00_AXI_RC_awready(0) => rc_axi_awready,
+      M00_AXI_RC_wdata => rc_axi_wdata,
+      M00_AXI_RC_wstrb => rc_axi_wstrb,
+      M00_AXI_RC_wvalid(0) => rc_axi_wvalid,
+      M00_AXI_RC_wready(0) => rc_axi_wready,
+      M00_AXI_RC_bresp => rc_axi_bresp,
+      M00_AXI_RC_bvalid(0) => rc_axi_bvalid,
+      M00_AXI_RC_bready(0) => rc_axi_bready,
+      M00_AXI_RC_araddr => rc_axi_araddr,
+      M00_AXI_RC_arprot => rc_axi_arprot,
+      M00_AXI_RC_arvalid(0) => rc_axi_arvalid,
+      M00_AXI_RC_arready(0) => rc_axi_arready,
+      M00_AXI_RC_rdata => rc_axi_rdata,
+      M00_AXI_RC_rresp => rc_axi_rresp,
+      M00_AXI_RC_rvalid(0) => rc_axi_rvalid,
+      M00_AXI_RC_rready(0) => rc_axi_rready,
+
       --s_axis_aresetn_0 => s_axis_aresetn_0,
       ext_reset_in_0 => ext_reset_in_0,
       
@@ -1331,6 +1222,106 @@ TOP_block_i: component TOP_block_wrapper
 	  
 	  FIFO_AXI_RSTN => s_axis_aresetn_0
                
+    );
+
+-- RunControl register bank (map in RunControl_AXI.vhd), on the AXI4-Lite port M00_AXI_RC of the
+-- block design: 0x43D00000, 64K, clock CLK_OUT(0).
+Inst_RunControl_AXI: entity work.RunControl_AXI
+     port map (
+      RESET_IN           => peripheral_aresetn(0),
+      CS_ENABLE          => CHIP_SELECT_ENABLE,
+      PWR_EN             => PWR_EN_0(6 downto 0),
+      OVC_CH             => OVC_CH(6 downto 0),
+      CALIBRAZIONE       => calibrazione,
+      CLK_SEL_out        => CLK_SEL_out,
+      Rc_CLK_est_int     => Rc_CLK_est_int,
+      CLK_failed         => clk_failed,
+      PSDONE             => PSDONE,
+      locked             => '0',
+      ENERGY_MAX         => massimo,
+      RITARDO            => set_ritardo,
+      PPS_contati        => PPS_contati(31 downto 0),
+      COUNTER200M        => COUNTER200M(27 downto 0),
+      UnixTime_ARM       => UnixTime_ARM(31 downto 0),
+      FLAG_WR_Unix_Time  => FLAG_WR_Unix_Time,
+      Clock_register     => CLK_Register_RC,
+      Clock_register_out => Clock_register_out_int,
+      RunC_CLK_OK        => RunC_CLK_OK,
+      Runc_CLK_Lost      => Runc_CLK_Lost,
+      Runc_CLK_Found     => Runc_CLK_Found,
+      Runc_CLK_ResFlg    => Runc_CLK_ResFlg,
+      Letto_CLK_res_flag => Letto_CLK_res_flag_0,
+      Res_TagFlg         => Res_TagFlg,
+      RC_Tag_OK          => RC_Tag_OK(2 downto 0),
+      RC_Puls_1ms        => RC_Puls_1ms(13 downto 0),
+      RC_EvSecEn         => RC_EvSecEn,
+      Fifo_HF            => Fifo_HFull_int,
+      Runc_Val_Tag0      => Runc_Val_Tag0(15 downto 0),
+      Dead_Time          => Dead_Time(31 downto 0),
+      FREQ_EVENTI_0      => FREQ_METER(0),
+      FREQ_EVENTI_1      => FREQ_METER(1),
+      FREQ_EVENTI_2      => FREQ_METER(2),
+      FREQ_EVENTI_3      => FREQ_METER(3),
+      FREQ_EVENTI_4      => FREQ_METER(4),
+      FREQ_EVENTI_5      => FREQ_METER(5),
+      FREQ_EVENTI_6      => FREQ_METER(6),
+      FREQ_EVENTI_7      => FREQ_METER(7),
+      FREQ_EVENTI_8      => FREQ_METER(8),
+      FREQ_EVENTI_9      => FREQ_METER(9),
+      FREQ_EVENTI_10     => FREQ_METER(10),
+      FREQ_EVENTI_11     => FREQ_METER(11),
+      FREQ_EVENTI_12     => FREQ_METER(12),
+      FREQ_EVENTI_13     => FREQ_METER(13),
+      FREQ_EVENTI_14     => FREQ_METER(14),
+      FREQ_EVENTI_15     => FREQ_METER(15),
+      FREQ_EVENTI_16     => FREQ_METER(16),
+      FREQ_EVENTI_17     => FREQ_METER(17),
+      FREQ_EVENTI_18     => FREQ_METER(18),
+      FREQ_EVENTI_0_gate => FREQ_METER_GATE(0),
+      FREQ_EVENTI_1_gate => FREQ_METER_GATE(1),
+      FREQ_EVENTI_2_gate => FREQ_METER_GATE(2),
+      FREQ_EVENTI_3_gate => FREQ_METER_GATE(3),
+      FREQ_EVENTI_4_gate => FREQ_METER_GATE(4),
+      FREQ_EVENTI_5_gate => FREQ_METER_GATE(5),
+      FREQ_EVENTI_6_gate => FREQ_METER_GATE(6),
+      FREQ_TRG           => FREQ_ABS_TRG,
+      FREQ_PPS_TRG       => FREQ_METER_TRG,
+      FIFO_DATA_COUNT    => wr_data_count,
+      EN_GATE            => en_gate,
+      trg_choice         => trg_choice,
+      trg_mux            => trg_mux,
+      trg_edge_mux       => trg_edge_mux,
+      Window             => window,
+      Delay              => delay,
+      boot_enable        => BOOT,
+      Acq_enable         => acq_enable,
+      Rate_enable        => rate_enable,
+      multi_trg          => multi_trg,
+      coinc_window       => coinc_window,
+      flush_tlast        => flush_tlast,
+      check_flush        => check_flush,
+      sfp_los            => fiber_detect,
+      S_AXI_ACLK         => CLK_OUT(0),
+      S_AXI_ARESETN      => peripheral_aresetn(0),
+      S_AXI_AWADDR       => rc_axi_awaddr(7 downto 0),
+      S_AXI_AWPROT       => rc_axi_awprot,
+      S_AXI_AWVALID      => rc_axi_awvalid,
+      S_AXI_AWREADY      => rc_axi_awready,
+      S_AXI_WDATA        => rc_axi_wdata,
+      S_AXI_WSTRB        => rc_axi_wstrb,
+      S_AXI_WVALID       => rc_axi_wvalid,
+      S_AXI_WREADY       => rc_axi_wready,
+      S_AXI_BRESP        => rc_axi_bresp,
+      S_AXI_BVALID       => rc_axi_bvalid,
+      S_AXI_BREADY       => rc_axi_bready,
+      S_AXI_ARADDR       => rc_axi_araddr(7 downto 0),
+      S_AXI_ARPROT       => rc_axi_arprot,
+      S_AXI_ARVALID      => rc_axi_arvalid,
+      S_AXI_ARREADY      => rc_axi_arready,
+      S_AXI_RDATA        => rc_axi_rdata,
+      S_AXI_RRESP        => rc_axi_rresp,
+      S_AXI_RVALID       => rc_axi_rvalid,
+      S_AXI_RREADY       => rc_axi_rready
     );
 
 IOBUF_inst_eeprom_scl_wr : IOBUF

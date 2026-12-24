@@ -31,6 +31,7 @@ src/communication/TX.vhd 93
 src/communication/RS232_come_USB.vhd 93
 
 src/control/Boot_MCU_FE.vhd 93
+src/control/RunControl_AXI.vhd 93
 
 src/bus/axi_helpers_pkg.vhd 93
 src/bus/wb_helpers_pkg.vhd 93
@@ -53,4 +54,3 @@ src/white_rabbit/phy/whiterabbit_gtpe2_channel_wrapper_gtrxreset_seq.vhd 93
 
 Top/MainBoard/includes/white_rabbit.src lib=xil_defaultlib
 
-ip/run_control/RunControl_AXI.vhd 93
