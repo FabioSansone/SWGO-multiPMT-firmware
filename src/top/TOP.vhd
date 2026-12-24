@@ -1073,6 +1073,13 @@ signal tm_link_up_out: std_logic;
 signal tm_time_valid_out: std_logic;
 signal tm_tai_out: std_logic_vector(39 downto 0);
 signal tm_cycles_out: std_logic_vector(27 downto 0);
+-- WR time synchronous to CLK_OUT(0), to RunControl registers 44..47
+signal wr_link_up_rc    : std_logic;
+signal wr_time_valid_rc : std_logic;
+signal wr_pps_count_rc  : std_logic_vector(15 downto 0);
+signal wr_tai_rc        : std_logic_vector(39 downto 0);
+signal wr_local_cnt_rc  : std_logic_vector(27 downto 0);
+signal wr_local_sec_rc  : std_logic_vector(31 downto 0);
 
 signal led_act_out: std_logic;
 signal led_link_out: std_logic;
@@ -1312,6 +1319,12 @@ Inst_RunControl_AXI: entity work.RunControl_AXI
       flush_tlast        => flush_tlast,
       check_flush        => check_flush,
       sfp_los            => fiber_detect,
+      wr_link_up         => wr_link_up_rc,
+      wr_time_valid      => wr_time_valid_rc,
+      wr_pps_count       => wr_pps_count_rc,
+      wr_tai             => wr_tai_rc,
+      wr_local_cnt       => wr_local_cnt_rc,
+      wr_local_sec       => wr_local_sec_rc,
       S_AXI_ACLK         => CLK_OUT(0),
       S_AXI_ARESETN      => peripheral_aresetn(0),
       S_AXI_AWADDR       => rc_axi_awaddr(7 downto 0),
@@ -2043,6 +2056,25 @@ inst_axis_to_wbs: entity work.axis_wbstreamers_bridge
 	);
 	
 	PPS_contati <= COUNTA_sec;
+
+	-- Local time and TAI at the PPS of White Rabbit
+	Inst_WR_time_snapshot: entity work.WR_time_snapshot
+	PORT MAP(
+		clk 		=> CLK_OUT(0),
+		rst_n 		=> peripheral_aresetn(0),
+		wr_pps 		=> pps_p_out,
+		wr_link_up 	=> tm_link_up_out,
+		wr_valid 	=> tm_time_valid_out,
+		wr_tai 		=> tm_tai_out,
+		counter200M => COUNTER200M,
+		counter_sec => COUNTA_sec,
+		link_up 	=> wr_link_up_rc,
+		time_valid 	=> wr_time_valid_rc,
+		pps_count 	=> wr_pps_count_rc,
+		tai 		=> wr_tai_rc,
+		local_cnt 	=> wr_local_cnt_rc,
+		local_sec 	=> wr_local_sec_rc
+	);
 	
 	--===========================================
 --			PULSER

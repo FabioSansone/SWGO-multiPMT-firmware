@@ -124,6 +124,13 @@ generic (
 		flush_tlast         :       out     std_logic;                    --Nuovo
 		check_flush         :       in      std_logic;
 		sfp_los             :       in      std_logic_vector(1 downto 0); -- RX_LOS: (0) cage 1, (1) cage 2
+		-- White Rabbit time, registers 44..47 (already synchronous to S_AXI_ACLK)
+		wr_link_up          :       in      std_logic;
+		wr_time_valid       :       in      std_logic;
+		wr_pps_count        :       in      std_logic_vector(15 downto 0);
+		wr_tai              :       in      std_logic_vector(39 downto 0);
+		wr_local_cnt        :       in      std_logic_vector(27 downto 0);
+		wr_local_sec        :       in      std_logic_vector(31 downto 0);
 		-- User ports ends
 		
 		
@@ -302,6 +309,15 @@ END COMPONENT;
 	--  43  FW_DATE     date of that commit, read in hex as DDMMYYYY   0x23122026 = 23/12/2026
 	-- Version 0 with SHA /= 0: built with uncommitted changes on top of that commit.
 	-- All 0: firmware older than these registers, or not built with Hog.
+	--
+	-- slv_reg44..47, offsets 0xB0..0xBC: White Rabbit time, read only. Snapshot taken at each PPS
+	-- of White Rabbit (WR_time_snapshot.vhd), not at the PPS of the board used for the rates.
+	--  44  31..16 number of WR PPS received (wraps), 15..8 TAI seconds bits 39..32, 7..2 zero,
+	--      1 WR time valid (live), 0 WR link up (live)
+	--  45  TAI seconds bits 31..0, second that starts at that PPS (UTC = TAI - 37 s)
+	--  46  27..0 COUNTER200M (reg 7) at that PPS, 5 ns steps
+	--  47  seconds of the board (reg 4) at that PPS
+	-- To read a coherent set: 44, 45, 46, 47, 44 again; repeat if bits 31..16 changed.
 	
 	signal PEN_int	    :  STD_LOGIC_VECTOR (31 downto 0);
     signal Res_clk_reg_letto_int    :   std_logic;
@@ -685,6 +701,14 @@ begin
 	               reg_data_out <= FW_SHA;
 	          when b"101011" =>
 	               reg_data_out <= FW_DATE;
+	          when b"101100" =>
+	               reg_data_out <= wr_pps_count & wr_tai(39 downto 32) & "000000" & wr_time_valid & wr_link_up;
+	          when b"101101" =>
+	               reg_data_out <= wr_tai(31 downto 0);
+	          when b"101110" =>
+	               reg_data_out <= x"0" & wr_local_cnt;
+	          when b"101111" =>
+	               reg_data_out <= wr_local_sec;
 	          
 	      when others =>
 	        reg_data_out  <= (others => '0');

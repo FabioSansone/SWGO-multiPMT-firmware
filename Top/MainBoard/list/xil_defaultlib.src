@@ -7,6 +7,7 @@ src/clocking/RESET_MODULE.vhd 93
 
 src/timing/pps_module2.vhd 93
 src/timing/Canale_secondi.vhd 93
+src/timing/WR_time_snapshot.vhd 93
 
 src/tdc/canale_tempo.vhd 93
 src/tdc/FF_FE.vhd 93
