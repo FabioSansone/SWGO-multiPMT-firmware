@@ -51,6 +51,12 @@ use UNISIM.vcomponents.all;
 --use UNISIM.VComponents.all;
 
 entity TOP is
+  Generic (
+    -- Set by Hog at synthesis (names fixed by Hog), read back in RunControl registers 41..43
+    GLOBAL_VER  : std_logic_vector(31 downto 0) := (others => '0');
+    GLOBAL_SHA  : std_logic_vector(31 downto 0) := (others => '0');
+    GLOBAL_DATE : std_logic_vector(31 downto 0) := (others => '0')
+  );
   Port (
   
    -----------------------------------------------------------------------
@@ -1227,6 +1233,11 @@ TOP_block_i: component TOP_block
 -- RunControl register bank (map in RunControl_AXI.vhd), on the AXI4-Lite port M00_AXI_RC of the
 -- block design: 0x43D00000, 64K, clock CLK_OUT(0).
 Inst_RunControl_AXI: entity work.RunControl_AXI
+     generic map (
+      FW_VERSION => GLOBAL_VER,
+      FW_SHA     => GLOBAL_SHA,
+      FW_DATE    => GLOBAL_DATE
+     )
      port map (
       RESET_IN           => peripheral_aresetn(0),
       CS_ENABLE          => CHIP_SELECT_ENABLE,

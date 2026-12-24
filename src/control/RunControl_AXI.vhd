@@ -36,6 +36,10 @@ use IEEE.numeric_std.all;
 entity RunControl_AXI is
 generic (
 		-- Users to add parameters here
+		-- Firmware identification, set by Hog at synthesis through the generics of TOP
+		FW_VERSION	: std_logic_vector(31 downto 0)	:= (others => '0');
+		FW_SHA		: std_logic_vector(31 downto 0)	:= (others => '0');
+		FW_DATE		: std_logic_vector(31 downto 0)	:= (others => '0');
 
 		-- User parameters ends
 		-- Do not modify the parameters beyond this line
@@ -292,6 +296,12 @@ END COMPONENT;
 	signal slv_reg38	:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
 	signal slv_reg39	:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
 	signal slv_reg40	:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+	-- slv_reg41..43, offsets 0xA4..0xAC: firmware identification, read only (writes ignored).
+	--  41  FW_VERSION  31..24 major, 23..16 minor, 15..0 patch        0x01020003 = 1.2.3
+	--  42  FW_SHA      last commit that changed the project, 7 hex digits
+	--  43  FW_DATE     date of that commit, read in hex as DDMMYYYY   0x23122026 = 23/12/2026
+	-- Version 0 with SHA /= 0: built with uncommitted changes on top of that commit.
+	-- All 0: firmware older than these registers, or not built with Hog.
 	
 	signal PEN_int	    :  STD_LOGIC_VECTOR (31 downto 0);
     signal Res_clk_reg_letto_int    :   std_logic;
@@ -611,64 +621,70 @@ begin
 	               reg_data_out <= slv_reg11;      
 	          when b"001100" =>
 	               reg_data_out <= slv_reg12;      
-	          when X"D" =>
+	          when b"001101" =>
 	               reg_data_out <= slv_reg13;      
-	          when X"E" =>
+	          when b"001110" =>
 	               reg_data_out <= slv_reg14;      
-	          when X"F" =>
+	          when b"001111" =>
 	               reg_data_out <= slv_reg15;
-	          when X"10" =>
+	          when b"010000" =>
 	               reg_data_out <= slv_reg16;
-	          when X"11" =>
+	          when b"010001" =>
 	               reg_data_out <= slv_reg17;
-              when X"12" =>
+              when b"010010" =>
 	               reg_data_out <= slv_reg18;
-	          when X"13" =>
+	          when b"010011" =>
 	               reg_data_out <= slv_reg19;
 	    
-	          when X"14" =>
+	          when b"010100" =>
 	               reg_data_out <= slv_reg20;
-              when X"15" =>
+              when b"010101" =>
 	               reg_data_out <= slv_reg21;
-	          when X"16" =>
+	          when b"010110" =>
 	               reg_data_out <= slv_reg22;
-	          when X"17" =>
+	          when b"010111" =>
 	               reg_data_out <= slv_reg23;
-	          when X"18" =>
+	          when b"011000" =>
 	               reg_data_out <= slv_reg24;
-	          when X"19" =>
+	          when b"011001" =>
 	               reg_data_out <= slv_reg25;
-              when X"1A" =>
+              when b"011010" =>
 	               reg_data_out <= slv_reg26;
-	          when X"1B" =>
+	          when b"011011" =>
 	               reg_data_out <= slv_reg27;
-	          when X"1C" =>
+	          when b"011100" =>
 	               reg_data_out <= slv_reg28;
-	          when X"1D" =>
+	          when b"011101" =>
 	               reg_data_out <= slv_reg29;
-	          when X"1E" =>
+	          when b"011110" =>
 	               reg_data_out <= slv_reg30;
-              when X"1F" =>
+              when b"011111" =>
 	               reg_data_out <= slv_reg31;
-	          when X"20" =>
+	          when b"100000" =>
 	               reg_data_out <= slv_reg32;
-	          when X"21" =>
+	          when b"100001" =>
 	               reg_data_out <= slv_reg33;
-	          when X"22" =>
+	          when b"100010" =>
 	               reg_data_out <= slv_reg34;
-	          when X"23" =>
+	          when b"100011" =>
 	               reg_data_out <= slv_reg35;
-	          when X"24" =>
+	          when b"100100" =>
 	               reg_data_out <= slv_reg36;
-	          when X"25" =>
+	          when b"100101" =>
 	               reg_data_out <= slv_reg37;
-	          when X"26" =>
+	          when b"100110" =>
 	               reg_data_out <= slv_reg38;
 	       
-	          when X"27" =>
+	          when b"100111" =>
 	               reg_data_out <= slv_reg39;
-	          when X"28" =>
+	          when b"101000" =>
 	               reg_data_out <= slv_reg40;
+	          when b"101001" =>
+	               reg_data_out <= FW_VERSION;
+	          when b"101010" =>
+	               reg_data_out <= FW_SHA;
+	          when b"101011" =>
+	               reg_data_out <= FW_DATE;
 	          
 	      when others =>
 	        reg_data_out  <= (others => '0');
