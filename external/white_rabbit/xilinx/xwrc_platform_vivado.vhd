@@ -773,6 +773,7 @@ begin  -- architecture rtl
         g_simulation => g_simulation)
       port map(
         clk_gtp_i      => clk_125m_gtp_buf,
+        clk_gtp_buf_i  => clk_125m_pllref_buf,
         tx_out_clk_o   => clk_ref,
         tx_data_i      => phy16_i.tx_data,
         tx_k_i         => phy16_i.tx_k,

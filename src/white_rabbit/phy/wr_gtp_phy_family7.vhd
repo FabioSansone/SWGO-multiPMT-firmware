@@ -41,8 +41,10 @@ entity wr_gtp_phy_family7 is
     g_simulation     : integer := 0
   );
   port (
-    -- Dedicated reference 125 MHz clock for the GTP transceiver
+    -- Dedicated reference 125 MHz clock for the GTP transceiver (only for the transceiver)
     clk_gtp_i        : in   std_logic;
+    -- Same clock from a global buffer, for the logic and the DRP port
+    clk_gtp_buf_i    : in   std_logic;
 
     -- TX path, synchronous to tx_out_clk_o (62.5 MHz):
     tx_out_clk_o     : out  std_logic;
@@ -273,18 +275,18 @@ architecture structure of wr_gtp_phy_family7 is
 begin
 
   U_EdgeDet_rst_i : gc_sync_ffs port map (
-    clk_i    => clk_gtp_i,
+    clk_i    => clk_gtp_buf_i,
     rst_n_i    => '1',
     data_i    => rst_i,
     ppulse_o  => rst_synced);
   
-  p_reset_pulse : process(clk_gtp_i, rst_synced)
+  p_reset_pulse : process(clk_gtp_buf_i, rst_synced)
     variable reset_cnt      : integer range 0 to c_reset_cnt_max;
   begin
     if(rst_synced = '1') then
       reset_cnt := 0;
       rst_int <= '1';
-    elsif rising_edge(clk_gtp_i) then
+    elsif rising_edge(clk_gtp_buf_i) then
       if reset_cnt /= c_reset_cnt_max then
         reset_cnt := reset_cnt + 1;
         rst_int <= '1';
@@ -296,12 +298,12 @@ begin
 
   -- ug482 "GTP Transceiver TX/RX Reset in Response to Completion of Configuration"
   --   1. Wait a minimum of 500 ns after configuration is complete
-  process(clk_gtp_i, rst_int) is
+  process(clk_gtp_buf_i, rst_int) is
     variable reset_counter : integer range 0 to TOTAL_DELAY := 0;
   begin
     if rst_int = '1' then
       state <= init;
-    elsif rising_edge(clk_gtp_i) then
+    elsif rising_edge(clk_gtp_buf_i) then
       case state is
         when init =>
           reset_counter := 0;
@@ -378,7 +380,7 @@ begin
     GT0_DRP_BUSY_OUT         =>  open,
     ---------------------------- Channel - DRP Ports  --------------------------
     GT0_DRPADDR_IN           =>  (others => '0'),
-    GT0_DRPCLK_IN            =>  clk_gtp_i,
+    GT0_DRPCLK_IN            =>  clk_gtp_buf_i,
     GT0_DRPDI_IN             =>  (others => '0'),
     GT0_DRPDO_OUT            =>  open,
     GT0_DRPEN_IN             =>  '0',
