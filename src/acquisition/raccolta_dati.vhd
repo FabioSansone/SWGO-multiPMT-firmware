@@ -48,7 +48,9 @@ architecture Behavioral of raccolta_dati is
 signal EV : D_ARRAY_61BIT := ((others=> (others=>'0'))) ;
 signal contatore : std_logic_vector(4 downto 0):="00000";
 signal falg_valid : std_logic_vector(numerodicanali -1 downto 0):=(others=>'0');
-signal load : std_logic :='0';
+-- One copy of the load command per channel, plus one for the flags: a single register would
+-- drive more than 700 bits. Decided one cycle in advance, FIFO state included.
+signal load : std_logic_vector(numerodicanali downto 0) :=(others=>'0');
 signal write_en_sig : std_logic :='0';
 
 signal EVENT_OUT_sig : STD_LOGIC_VECTOR (95 downto 0);
@@ -73,17 +75,19 @@ begin
 			clean<=(others=>'0');
 			EVENT_OUT_sig<=(others=>'0');
 	elsif(rising_edge(clk))then
-		if(load='1') and (Fifo_HFULL = '0' )then
-			EV<=EVENT_IN;
+		for i in 0 to numerodicanali -1 loop
+			if(load(i)='1')then
+				EV(i)<=EVENT_IN(i);
+			elsif(i < numerodicanali -1)then
+				EV(i)<=EV(i+1);
+			end if;
+		end loop;
+		if(load(numerodicanali)='1')then
 			falg_valid<=valid;
 			clean<=valid;
-		else		
-			for i in 0 to numerodicanali -2 loop
-				EV(i)<=EV(i+1);
-				clean<=(others=>'0');
-				falg_valid(i)<=falg_valid(i+1);
-			end loop;
-			 falg_valid(numerodicanali -1) <= '0'; -- ( Provare ))))))
+		else
+			clean<=(others=>'0');
+			falg_valid<='0' & falg_valid(numerodicanali -1 downto 1);
 		end if;
 	--EVENT_OUT<="00" & contatore & EV(0)(55) & '0' & EV(0)(54 downto 40) & '0' & EV(0)(39 downto 25) & "000" & EV(0)(24 downto 12) & "0000" & EV(0)(11 downto 0);
 	EVENT_OUT_sig(95 downto 80)<=  EV(0)(78 downto 63);--Time_16bit
@@ -103,7 +107,7 @@ loadp : process (CLK,reset)
 begin
 
 	if(reset='1')then
-		load<='0';
+		load<=(others=>'0');
 		contatore<="00000";
 		EVENT_OUT<=(others=>'0');
 		write_en<='0';
@@ -116,11 +120,11 @@ begin
 			write_en<='0';			
 		end if;	
 		if(contatore="10011")then
-			load<='1';
+			load<=(others=>not Fifo_HFULL);
 			contatore<="00000";
 		else
 			contatore<=contatore+1;
-			load<='0';
+			load<=(others=>'0');
    end if;
 end if;
 end process;

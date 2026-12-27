@@ -15,6 +15,7 @@
       "ps7_0_axi_periph": {
         "xbar": "",
         "s00_couplers": {
+          "s00_regslice": "",
           "auto_pc": ""
         },
         "m00_couplers": {
@@ -2142,6 +2143,9 @@
         "parameters": {
           "NUM_MI": {
             "value": "6"
+          },
+          "S00_HAS_REGSLICE": {
+            "value": "1"
           }
         },
         "interface_ports": {
@@ -2389,6 +2393,22 @@
               }
             },
             "components": {
+              "s00_regslice": {
+                "vlnv": "xilinx.com:ip:axi_register_slice:2.1",
+                "ip_revision": "33",
+                "xci_name": "TOP_block_ps7_0_axi_periph_imp_s00_regslice_0",
+                "xci_path": "ip\\TOP_block_ps7_0_axi_periph_imp_s00_regslice_0\\TOP_block_ps7_0_axi_periph_imp_s00_regslice_0.xci",
+                "inst_hier_path": "ps7_0_axi_periph/s00_couplers/s00_regslice",
+                "interface_ports": {
+                  "S_AXI": {
+                    "vlnv": "xilinx.com:interface:aximm_rtl:1.0",
+                    "mode": "Slave",
+                    "bridges": [
+                      "M_AXI"
+                    ]
+                  }
+                }
+              },
               "auto_pc": {
                 "vlnv": "xilinx.com:ip:axi_protocol_converter:2.1",
                 "ip_revision": "33",
@@ -2421,9 +2441,15 @@
                   "auto_pc/M_AXI"
                 ]
               },
-              "s00_couplers_to_auto_pc": {
+              "s00_couplers_to_s00_regslice": {
                 "interface_ports": [
                   "S_AXI",
+                  "s00_regslice/S_AXI"
+                ]
+              },
+              "s00_regslice_to_auto_pc": {
+                "interface_ports": [
+                  "s00_regslice/M_AXI",
                   "auto_pc/S_AXI"
                 ]
               }
@@ -2432,12 +2458,14 @@
               "S_ACLK_1": {
                 "ports": [
                   "S_ACLK",
+                  "s00_regslice/aclk",
                   "auto_pc/aclk"
                 ]
               },
               "S_ARESETN_1": {
                 "ports": [
                   "S_ARESETN",
+                  "s00_regslice/aresetn",
                   "auto_pc/aresetn"
                 ]
               }

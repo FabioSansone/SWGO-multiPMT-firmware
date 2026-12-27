@@ -45,6 +45,7 @@ signal Width_H_R0				: std_logic_vector (2 downto 0);
 signal Width_H_R1				: std_logic_vector (2 downto 0);
 signal CLK_25R					: std_logic;
 signal CLK_25R_0				: std_logic;
+signal CLK_25R_1				: std_logic;  -- CLK_25R_0 on CLK_200MHZ: the only register between the two phases
 signal int_RunC_Res_FLG		: std_logic;
 signal int_RunC_Res_FLGr	: std_logic;
 signal FLAG_WR_Unix_Time_r	: std_logic;
@@ -84,6 +85,7 @@ begin
 		Width_H_R0 	<= ( others => '0');
 		Width_H_R1 	<= ( others => '0');
 		CLK_25R 		<= '0';
+		CLK_25R_1 		<= '0';
 		int_Conta 	<= ( others => '0');
 	int_COUNTA_sec <= X"56355600";     --01/11/2015 00:00:00 Nobel Kajita
 	   RunC_TAG_OK <= ( others => '0');
@@ -101,7 +103,8 @@ begin
     intFLG_TAG0_OK <= '0';
      
 	elsif(rising_edge(CLK_200MHZ))then
-			CLK_25R 			<= CLK_25R_0;
+			CLK_25R_1 			<= CLK_25R_0;
+			CLK_25R 			<= CLK_25R_1;
 		 int_RunC_Res_FLG <= RunC_Res_FLG;
 		 int_RunC_Res_FLGr <= int_RunC_Res_FLG;
 		 FLAG_WR_Unix_Time_r <= FLAG_WR_Unix_Time;
@@ -112,7 +115,7 @@ begin
 			end if;
 			
 			
-		  if(CLK_25R = '0' and CLK_25R_0 = '1')then -- di salita  > azzera la memoria > memorizza la durata
+		  if(CLK_25R = '0' and CLK_25R_1 = '1')then -- di salita  > azzera la memoria > memorizza la durata
 					Width_H_R0 	<= ( others => '0'); -- azzera
 					Width_H_R1 <=Width_H_R0;       -- memorizza
 					if buio > 0 then  --  Monostabile per  accettare un ResT
@@ -120,13 +123,14 @@ begin
 					  end if;
 			end if;
 	-- Tag0				
-		  if(CLK_25R = '0' and CLK_25R_0 = '1' and buio = 0 and 
+		  if(CLK_25R = '0' and CLK_25R_1 = '1' and buio = 0 and 
                  ( (Width_H_R1 <= 2 and Width_H_R0 >= 5 ) or
       				 (Width_H_R1 <= 3 and Width_H_R0 >= 6 )) )then -- Tag 0;
 							--int_Conta 			<= conv_std_logic_vector(Val_Tag0, 28);
-							int_Conta 			<= X"000" & Runc_Val_Tag0;
+							-- + 1: the tag is seen one cycle later (CLK_25R_1), the local time does not move
+							int_Conta 			<= (X"000" & Runc_Val_Tag0) + 1;
 							
-							if int_Conta /= ((X"000" & Runc_Val_Tag0) - 1) then
+							if int_Conta /= (X"000" & Runc_Val_Tag0) then
 							     
 							     RunC_TAG_OK(1) 	<= '0';     --preso dal reset secondi
 							end if;
@@ -161,7 +165,7 @@ begin
 				end if;	
 				
 	-- Tag RESET		
-		 if(CLK_25R = '0' and CLK_25R_0 = '1' and buio > 0 and  Width_H_R1 > 4 and Width_H_R0 < 4 )then  -- Tag_resT;
+		 if(CLK_25R = '0' and CLK_25R_1 = '1' and buio > 0 and  Width_H_R1 > 4 and Width_H_R0 < 4 )then  -- Tag_resT;
 					int_COUNTA_sec 	<= ( others => '0');
 					--RunC_TAG_OK(1) 	<= '1';
 		 			

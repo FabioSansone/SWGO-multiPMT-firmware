@@ -1,2 +1,3 @@
 constraints/TOP.xdc
 constraints/white_rabbit.xdc
+constraints/timing_exceptions.xdc
