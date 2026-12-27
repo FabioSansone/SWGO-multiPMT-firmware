@@ -6,7 +6,7 @@
 -- RunControl registers 44..47. The PPS of the board (pps_module2) and the rates latched
 -- on it are not involved.
 --
--- wr_pps rises on the clk_ref (125 MHz) cycle with tm_cycles = 0 and the new tm_tai. The
+-- wr_pps rises on the clk_ref (62.5 MHz) cycle with tm_cycles = 0 and the new tm_tai. The
 -- WR core drives it only when the node is synchronised, so without WR pps_count stops
 -- and the last snapshot is kept.
 --
