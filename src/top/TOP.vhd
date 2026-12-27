@@ -728,23 +728,6 @@ component Trigger_EXT
 end component;
 
 
-component trigger_out_generation
-    generic(
-    
-        numero_canali : integer := 8
-        
-    );
-
-    port(
-    
-        clk: in std_logic;
-        rst : in std_logic;
-        trigger_time_ch : in std_logic_vector(numero_canali-2 downto 0);
-        multiplicity : std_logic_vector(numero_canali-1 downto 0);
-        trg_out : out std_logic
-  
-    );
-end component;
 
 
   
@@ -913,7 +896,7 @@ signal trg_in_ext_int : std_logic;
 signal trg_out_ext : std_logic;
 signal trg_out_ext_star : std_logic;
 signal trg_out_ext_pulser : std_logic;
-signal gen_in_trg : std_logic;
+signal gate_open : std_logic;   -- auto-trigger: 1 = gate not used, every event is saved
 signal BOOT : std_logic_vector(6 downto 0);
 signal trg_mux : std_logic;
 signal trg_edge_mux : std_logic;
@@ -936,11 +919,12 @@ signal ext_reset_in_0 : std_logic;
 
 
 signal FLAG_EV : std_logic_vector(9 downto 0);
-signal trigger : std_logic_vector(6 downto 0);
-signal multi_trg : std_logic_vector(7 downto 0);
+signal pmt_hit : std_logic_vector(6 downto 0);   -- comparators of the PMT channels
+signal ch_ready : std_logic_vector(6 downto 0);  -- channels enabled and free
+signal save_ch : std_logic_vector(6 downto 0);   -- channels in the coincidence, to be saved
+signal multi_trg : std_logic_vector(8 downto 0);
 signal coinc_window : std_logic_vector(6 downto 0);
 signal TRG_OUT_GEN : std_logic;
-signal GEN_IN_TRG_EXT : std_logic;
 signal num_ch_triggered: std_logic_vector(3 downto 0);
 
 --GEN RST FIFO, AXI_FIFO, AXI_DMA--
@@ -1720,18 +1704,6 @@ inst_axis_to_wbs: entity work.axis_wbstreamers_bridge
         );
         
         
-        inst_gen_in_trg_extended : entity work.Trigger_EXT
-        port map(
-        
-            Reset => reset,
-            CLK => CLK_OUT(0),
-            Trigger_IN => TRG_OUT_GEN, 
-            EN_Ext_TRG => en_gate(0),
-            Delay => delay,
-            Window => window,
-            TRG_Out => GEN_IN_TRG_EXT
- 
-        );
     
     OUT_TRG <= trg_out_ext; --Nuovo
     trg_out_ext_star <= trg_out_ext or (not en_gate(1)); --Nuovo
@@ -1772,7 +1744,8 @@ inst_axis_to_wbs: entity work.axis_wbstreamers_bridge
 				gate => trg_out_ext,
 				gate_star => trg_out_ext_star,
 				gate_pulser => trg_out_ext_pulser,
-				gen_trg => gen_in_trg,
+				gate_open => gate_open,
+				save_ch => save_ch,
 				trg_choice_ch => trg_choice,
 				
 -- To FIFO							
@@ -1783,7 +1756,8 @@ inst_axis_to_wbs: entity work.axis_wbstreamers_bridge
 --FROM CHANNEL
 
 				flag_event_out => FLAG_EV,
-				trg_time       => trigger);
+				hit_out        => pmt_hit,
+				ch_ready       => ch_ready);
 	
 	
 	
@@ -1791,17 +1765,15 @@ inst_axis_to_wbs: entity work.axis_wbstreamers_bridge
 	
 	TRG_OUT : entity work.trigger_out_generation
 	
-	generic map(
-	   numero_canali => 8
-	)
-	
 	port map (
 	
 	   clk => CLK_OUT(0),
-	   multiplicity => multi_trg,
+	   condition => multi_trg,
 	   window_sel => coinc_window,
 	   rst => reset_trg_out,
-	   trigger_time_ch => trigger,
+	   hit_in => pmt_hit,
+	   ch_ready => ch_ready,
+	   save_ch => save_ch,
 	   trg_out => TRG_OUT_GEN,
 	   num_ch_triggered => num_ch_triggered
 	   
@@ -1812,7 +1784,7 @@ inst_axis_to_wbs: entity work.axis_wbstreamers_bridge
 
 	
 	
-	gen_in_trg <= GEN_IN_TRG_EXT or (not en_gate(1));
+	gate_open <= not en_gate(1);
 
     din_to_AXI_le <= din_to_AXI(15 downto 0) & din_to_AXI(31 downto 16);    --conversion to little endian for AXI DMA
     

@@ -60,7 +60,8 @@ generic (numerodicanali       : integer:= 10);
            gate : in std_logic;  --Nuovo
            gate_star : in std_logic; --Nuovo
            gate_pulser : in std_logic;
-           gen_trg : in std_logic;
+           gate_open : in std_logic;                                  -- auto-trigger: 1 = gate not used
+           save_ch : in std_logic_vector(numerodicanali-4 downto 0);  -- auto-trigger: channels to save
            trg_choice_ch : in std_logic;
 
 	-- To FIFO	
@@ -70,7 +71,8 @@ generic (numerodicanali       : integer:= 10);
           
     --To Trigger OUT
           flag_event_out    : out std_logic_vector (numerodicanali-1 downto 0); --Nuovo
-          trg_time          : out std_logic_vector(numerodicanali-4 downto 0));
+          hit_out           : out std_logic_vector(numerodicanali-4 downto 0);   -- comparators, to trigger_out_generation
+          ch_ready          : out std_logic_vector(numerodicanali-4 downto 0));  -- channels enabled and free
           --attribute keep_hierarchy : string;
           --attribute keep_hierarchy of raccolta_canali : entity is "yes";
            
@@ -158,9 +160,11 @@ Inst_single_channel : entity work.single_channel
 		gate            => gate,
 		gate_star       => gate_star,
 		gate_pulser     => gate_pulser,
-		gen_trg         => gen_trg,
+		gate_open       => gate_open,
+		save_trg        => save_ch(i),
 		trg_choice_ch   => trg_choice_ch,
-		trg_time        => trg_time(i)
+		hit_out         => hit_out(i),
+		ch_ready        => ch_ready(i)
 		
 	);
 

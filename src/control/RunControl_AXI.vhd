@@ -119,7 +119,7 @@ generic (
 		boot_enable         :       out     std_logic_vector(6 downto 0);  --Nuovo
 		Acq_enable          :       out     std_logic_vector(8 downto 0); --Nuovo
 		Rate_enable			:		out 	std_logic_vector(8 downto 0);
-		multi_trg           :       out     std_logic_vector(7 downto 0); --Nuovo
+		multi_trg           :       out     std_logic_vector(8 downto 0); -- auto-trigger condition (reg31)
 		coinc_window        :       out     std_logic_vector(6 downto 0); -- finestra di coincidenza (cicli da 5 ns, 0 = default)
 		flush_tlast         :       out     std_logic;                    --Nuovo
 		check_flush         :       in      std_logic;
@@ -293,6 +293,11 @@ END COMPONENT;
 	signal slv_reg28	:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
 	signal slv_reg29	:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
 	signal slv_reg30	:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+	-- REGISTER 31 (offset 0x7C): condition of the auto-trigger (trigger_out_generation.vhd). Reset value 0x0F.
+	--  8..7  00 majority: at least as many channels as the ones in bits 6..0
+	--        01 exact:    the channels of bits 6..0 and no other
+	--        10 atleast:  the channels of bits 6..0, others are accepted
+	--  6..0  majority: number of channels, written as ones (4 = 0001111). exact, atleast: channel mask.
 	signal slv_reg31	:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
 	signal slv_reg32	:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
 	signal slv_reg33	:std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
@@ -509,7 +514,7 @@ begin
 	          when b"010011" =>
 	               slv_reg19(8 downto 0) <= S_AXI_WDATA(8 downto 0); 
 	          when b"011111" =>
-	               slv_reg31(7 downto 0) <= S_AXI_WDATA(7 downto 0); 
+	               slv_reg31(8 downto 0) <= S_AXI_WDATA(8 downto 0); 
 	          when b"100111" => 
 				   slv_reg39(8 downto 0) <= S_AXI_WDATA(8 downto 0); 
               when others =>
@@ -847,7 +852,7 @@ begin
     slv_reg29(15 downto 0) <=FREQ_EVENTI_9;
     slv_reg30(15 downto 0) <=FREQ_PPS_TRG;
     
-    multi_trg <= slv_reg31(7 downto 0); --Cambio
+    multi_trg <= slv_reg31(8 downto 0);
     coinc_window <= slv_reg15(15 downto 9);
     slv_reg32(15 downto 0) <=FREQ_EVENTI_0_gate;
     slv_reg33(15 downto 0) <=FREQ_EVENTI_1_gate;

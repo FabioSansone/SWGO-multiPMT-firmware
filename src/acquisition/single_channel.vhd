@@ -56,10 +56,12 @@ generic (add : STD_LOGIC_vector(4 downto 0) := "00000";
            gate             : in std_logic;
            gate_star        : in std_logic;
            gate_pulser      : in std_logic;
-           gen_trg          : in std_logic;
+           gate_open        : in std_logic;   -- auto-trigger: 1 = gate not used, every event is saved
+           save_trg         : in std_logic;   -- auto-trigger: pulse, this channel is in the coincidence
            trg_choice_ch    : in std_logic;
            
-           trg_time : out std_logic);
+           hit_out          : out std_logic;  -- comparator, asynchronous, to trigger_out_generation
+           ch_ready         : out std_logic); -- acquisition enabled and channel free
            
            attribute dont_touch : string;
            attribute dont_touch of single_channel : entity is "true";
@@ -93,7 +95,8 @@ signal RESET_EN : std_logic;
 signal flag_event_r : std_logic;
 signal flag_event_copy : std_logic;
 
-signal trg_time_shift: std_logic_vector(2 downto 0) := (others => '0');
+signal ready    : std_logic;
+signal accepted : std_logic := '0';  -- the event in progress belongs to an auto-trigger
 
 --signal valid_gate_r: std_logic;
 --signal valid_gate_rr: std_logic;
@@ -152,20 +155,24 @@ Time_o_Pulser <= ((time_t)  or (Pulser and gate_pulser)) when (rate_enable = '1'
 --Time_o_Pulser <= (time_t or Pulser) and  ch_enable;
 timeandtime_ready<= Time_o_Pulser and time_ready;
 
+hit_out  <= Time_o_Pulser;
+ready    <= '1' when (state = aspetta and time_ready = '1' and ch_enable = '1') else '0';
+ch_ready <= ready;
+
+-- save_trg arrives during the ADC conversion of the hit and is kept until the event is saved
+-- or dropped. With the channel free there is no event in progress: nothing to accept.
 process(CLK_OUT(0), RESET_EN)
 begin
-
 	if (RESET_EN = '1') then
-		trg_time_shift <= (others => '0');
-	else
-		if (rising_edge(CLK_OUT(0))) then
-			trg_time_shift <= trg_time_shift(1 downto 0) & Time_o_Pulser;
+		accepted <= '0';
+	elsif (rising_edge(CLK_OUT(0))) then
+		if (ready = '1' or state = valida_gate) then
+			accepted <= '0';
+		elsif (save_trg = '1') then
+			accepted <= '1';
 		end if;
 	end if;
-
 end process;
-
-trg_time <= trg_time_shift(2) or trg_time_shift(1) or trg_time_shift(0);
 --valid_gate <= gate_star;
 
 
@@ -189,7 +196,7 @@ process( CLK_OUT(0) ) is
 		   if (trg_choice_ch = '0') then
 				valid_gate <= gate_star;
 		   else
-				valid_gate <= gen_trg;
+				valid_gate <= accepted or gate_open;
 		   end if;
 
 	  end if;
